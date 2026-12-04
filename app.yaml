@@ -1,9 +1,9 @@
 # Versi skema manifest aplikasi untuk platform hosting Wasmer Edge
 kind: wasmer.io/App.v0
-# Nama akun atau organisasi Wasmer pemilik aplikasi (ganti sesuai username Wasmer Anda)
-owner: ganti-username-wasmer
+# Nama akun atau organisasi Wasmer pemilik aplikasi
+owner: risuunava
 # Nama unik aplikasi yang akan membentuk subdomain .wasmer.app
-name: web-desa-mekarjaya
+name: mekarjaya
 # Merujuk ke paket wasmer.toml di direktori proyek saat ini
 package: .
 

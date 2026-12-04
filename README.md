@@ -45,7 +45,7 @@ Prototipe aplikasi web resmi Desa Mekarjaya berbasis **Laravel**, **Blade + Tail
 
 Sesuai aturan proyek, file yang formatnya tidak mendukung komentar (seperti JSON dan konfigurasi standar) dijelaskan di sini:
 
-- `composer.json`: Mendefinisikan metadata proyek Laravel, syarat versi PHP (`^8.3`), daftar dependensi utama (`laravel/framework`, `laravel/tinker`), dependensi pengujian (`phpunit/phpunit`, `laravel/pint`), serta skrip otomatisasi Composer (`setup`, `dev`, `test`).
+- `composer.json`: Mendefinisikan metadata proyek Laravel, syarat versi PHP (`^8.3`), target platform PHP (`8.3.29` agar `composer.lock` kompatibel dengan runtime PHP 8.3 di Wasmer), daftar dependensi utama (`laravel/framework`, `laravel/tinker`), dependensi pengujian (`phpunit/phpunit`, `laravel/pint`), serta skrip otomatisasi Composer (`setup`, `dev`, `test`).
 - `composer.lock`: Mengunci versi pasti dari seluruh paket PHP beserta sub-dependensinya agar instalasi di semua mesin menghasilkan versi library yang konsisten.
 - `package.json`: Mendefinisikan modul ES (`"type": "module"`), skrip build aset frontend (`dev` dan `build`), serta dependensi pengembangan Tailwind CSS v4, `@tailwindcss/vite`, `laravel-vite-plugin`, dan Vite.
 - `package-lock.json`: Mengunci versi pasti seluruh paket Node.js agar proses `npm install` dan `npm run build` selalu konsisten.
