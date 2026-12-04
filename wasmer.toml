@@ -1,0 +1,23 @@
+# Paket dependensi runtime PHP dari registry Wasmer yang sudah mendukung ekstensi PostgreSQL
+[dependencies]
+# Menggunakan PHP versi 8.3.403 agar kompatibel dengan Laravel 13 dan driver pdo_pgsql
+"php/php" = "=8.3.403"
+
+# Pemetaan direktori proyek lokal ke dalam sistem berkas virtual WASI
+[fs]
+# Memasang seluruh folder proyek ke path /app/ di dalam container Wasmer
+"/app/" = "."
+
+# Definisi perintah utama untuk menjalankan server web Laravel di Wasmer
+[[command]]
+# Nama perintah yang dijalankan saat aplikasi dimulai
+name = "run"
+# Memakai modul binary PHP dari paket php/php
+module = "php/php:php"
+# Menjalankan modul menggunakan runtime WASI standar
+runner = "wasi"
+
+# Argumen baris perintah yang diteruskan ke binary PHP saat startup
+[command.annotations.wasi]
+# Menjalankan server web bawaan PHP yang mengarah langsung ke folder public/ Laravel di port 8080
+main-args = ["-t", "/app/public", "-S", "localhost:8080"]

@@ -1,0 +1,32 @@
+# Versi skema manifest aplikasi untuk platform hosting Wasmer Edge
+kind: wasmer.io/App.v0
+# Nama akun atau organisasi Wasmer pemilik aplikasi (ganti sesuai username Wasmer Anda)
+owner: ganti-username-wasmer
+# Nama unik aplikasi yang akan membentuk subdomain .wasmer.app
+name: web-desa-mekarjaya
+# Merujuk ke paket wasmer.toml di direktori proyek saat ini
+package: .
+
+# Variabel lingkungan non-rahasia yang aman disimpan di repositori
+# PENTING: APP_KEY, DB_HOST, DB_USERNAME, DB_PASSWORD, dan kunci Supabase wajib diisi lewat Secret/Env di dashboard Wasmer
+env:
+  # Menjalankan Laravel dalam mode produksi saat di-deploy ke Wasmer
+  APP_ENV: "production"
+  # Mematikan tampilan detail error di publik demi menjaga keamanan aplikasi
+  APP_DEBUG: "false"
+  # Menggunakan bahasa Indonesia sebagai bahasa utama aplikasi
+  APP_LOCALE: "id"
+  # Mengarahkan log aplikasi ke stderr agar terbaca di log dashboard Wasmer
+  LOG_CHANNEL: "stderr"
+  # Memakai PostgreSQL Supabase sebagai database utama
+  DB_CONNECTION: "pgsql"
+  # Port standar Session Pooler PostgreSQL Supabase
+  DB_PORT: "5432"
+  # Nama database default di Supabase
+  DB_DATABASE: "postgres"
+  # Mewajibkan koneksi SSL terenkripsi ke server Supabase
+  DB_SSLMODE: "require"
+  # Menyimpan sesi di database Supabase karena Wasmer Edge bersifat stateless
+  SESSION_DRIVER: "database"
+  # Menyimpan cache di database Supabase agar tidak hilang antar request
+  CACHE_STORE: "database"
