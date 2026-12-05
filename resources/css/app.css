@@ -1,9 +1,26 @@
+/* Mengimpor plugin Tailwind CSS v4 agar seluruh utilitas styling langsung diproses Vite */
 @import 'tailwindcss';
 
+/* Memberi tahu Tailwind agar memindai komponen paginasi bawaan Laravel saat menyusun CSS */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+/* Memberi tahu Tailwind agar memindai hasil kompilasi Blade agar class dinamis ikut terbawa */
 @source '../../storage/framework/views/*.php';
 
+/* Mendefinisikan token tema global agar tipografi dan warna merek Desa Mekarjaya konsisten */
 @theme {
+    /* Mengatur font utama antarmuka memakai Instrument Sans agar bersih dan mudah dibaca di ponsel */
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Warna merah tua identitas Desa Mekarjaya yang selaras dengan tugu kantor desa */
+    --color-desa-crimson: #8b1e24;
+    /* Warna merah marun lebih gelap untuk efek hover tombol dan aksen header */
+    --color-desa-crimson-dark: #6b1419;
+    /* Warna krem hangat lembut untuk latar section alternatif agar nyaman dibaca */
+    --color-desa-sand: #f8f6f2;
+}
+
+/* Mengaktifkan gulir halus saat pengguna menekan tautan navigasi ke bagian halaman tertentu */
+html {
+    /* Membuat perpindahan antar section di landing page terasa mulus */
+    scroll-behavior: smooth;
 }
