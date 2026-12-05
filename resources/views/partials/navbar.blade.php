@@ -1,0 +1,94 @@
+{{-- Header navigasi utama bersudut tegas yang menempel di atas layar saat halaman digulir --}}
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    {{-- Kontainer pembatas lebar konten agar sejajar rapi di layar lebar maupun ponsel --}}
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+        {{-- Tautan logo yang membawa pengguna kembali ke bagian paling atas beranda --}}
+        <a href="{{ route('home') }}" class="group flex items-center gap-3">
+            {{-- Menampilkan logo resmi Desa Mekarjaya bersudut siku tanpa border-radius --}}
+            <img src="{{ asset('images/icon.jpeg') }}" alt="Logo Desa Mekarjaya" class="h-10 w-10 shrink-0 border border-slate-200 object-cover">
+            {{-- Blok teks nama desa dan keterangan portal di samping logo --}}
+            <span class="flex flex-col">
+                {{-- Nama resmi desa dengan ketebalan tinggi agar mudah dikenali --}}
+                <span class="text-base font-semibold leading-tight tracking-tight text-slate-950">Desa Mekarjaya</span>
+                {{-- Keterangan singkat jenis situs web desa --}}
+                <span class="text-xs font-medium text-slate-500">Portal Resmi Pemerintah Desa</span>
+            </span>
+        </a>
+        {{-- Menu navigasi horizontal yang hanya tampil mulai ukuran layar desktop (lg) --}}
+        <nav class="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
+            {{-- Tautan menuju bagian awal beranda --}}
+            <a href="{{ route('home') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Beranda</a>
+            {{-- Tautan menuju ringkasan profil dan statistik penduduk desa --}}
+            <a href="{{ route('home') }}#profil-desa" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Profil Desa</a>
+            {{-- Tautan menuju informasi PKK dan jadwal Posyandu --}}
+            <a href="{{ route('home') }}#pkk-posyandu" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">PKK &amp; Posyandu</a>
+            {{-- Tautan menuju kartu layanan pengaduan dan booking fasilitas --}}
+            <a href="{{ route('home') }}#layanan" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Layanan Warga</a>
+            {{-- Tautan menuju etalase produk UMKM Wanita Desa Mekarjaya --}}
+            <a href="{{ route('home') }}#umkm" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Katalog UMKM</a>
+        </nav>
+        {{-- Kelompok tombol aksi cepat bersudut siku di sisi kanan navbar untuk layar desktop --}}
+        <div class="hidden items-center gap-3 lg:flex">
+            {{-- Tautan tegas dengan Feather icon menuju halaman login khusus perangkat/admin desa --}}
+            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950">
+                {{-- Ikon Feather gembok kecil penanda akses admin --}}
+                <x-icon name="lock" class="h-3.5 w-3.5" />
+                {{-- Teks tombol masuk admin --}}
+                <span>Masuk Admin</span>
+            </a>
+            {{-- Tombol utama kotak berwarna merah tua untuk mengarahkan warga langsung ke layanan online --}}
+            <a href="{{ route('home') }}#layanan" class="inline-flex items-center gap-2 bg-desa-crimson px-4 py-2 text-sm font-semibold text-white transition hover:bg-desa-crimson-dark">
+                {{-- Teks tombol layanan online --}}
+                <span>Layanan Online</span>
+                {{-- Ikon Feather panah kanan untuk penanda aksi cepat --}}
+                <x-icon name="arrow-right" class="h-4 w-4" />
+            </a>
+        </div>
+        {{-- Tombol hamburger kotak tanpa radius untuk membuka dan menutup menu di layar ponsel --}}
+        <button id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu-panel" aria-label="Buka menu navigasi" class="inline-flex items-center justify-center border border-slate-300 p-2 text-slate-700 transition hover:bg-slate-100 lg:hidden">
+            {{-- Ikon Feather tiga garis saat panel menu ponsel dalam keadaan tertutup --}}
+            <span id="icon-menu-open">
+                {{-- Memanggil komponen ikon menu --}}
+                <x-icon name="menu" class="h-5 w-5" />
+            </span>
+            {{-- Ikon Feather silang yang muncul menggantikan garis tiga saat menu terbuka --}}
+            <span id="icon-menu-close" class="hidden">
+                {{-- Memanggil komponen ikon tutup --}}
+                <x-icon name="x" class="h-5 w-5" />
+            </span>
+        </button>
+    </div>
+    {{-- Panel menu navigasi lipat ke bawah yang tampil khusus pada perangkat ponsel --}}
+    <div id="mobile-menu-panel" class="hidden border-t border-slate-200 bg-white px-4 pb-5 pt-3 lg:hidden">
+        {{-- Daftar tautan menu vertikal tanpa sudut membulat untuk layar ponsel --}}
+        <div class="flex flex-col space-y-1">
+            {{-- Tautan beranda versi ponsel --}}
+            <a href="{{ route('home') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Beranda</a>
+            {{-- Tautan profil dan statistik desa versi ponsel --}}
+            <a href="{{ route('home') }}#profil-desa" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Profil Desa</a>
+            {{-- Tautan informasi PKK dan Posyandu versi ponsel --}}
+            <a href="{{ route('home') }}#pkk-posyandu" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">PKK &amp; Posyandu</a>
+            {{-- Tautan layanan warga tanpa login versi ponsel --}}
+            <a href="{{ route('home') }}#layanan" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Layanan Warga</a>
+            {{-- Tautan katalog produk UMKM versi ponsel --}}
+            <a href="{{ route('home') }}#umkm" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Katalog UMKM</a>
+            {{-- Garis pemisah antara menu warga dan akses admin desa --}}
+            <div class="my-2 flex flex-col gap-2 border-t border-slate-200 pt-3">
+                {{-- Tombol akses cepat layanan warga di menu ponsel --}}
+                <a href="{{ route('home') }}#layanan" class="inline-flex items-center justify-center gap-2 bg-desa-crimson px-4 py-2.5 text-sm font-semibold text-white">
+                    {{-- Teks tombol layanan online --}}
+                    <span>Layanan Online</span>
+                    {{-- Ikon panah kanan --}}
+                    <x-icon name="arrow-right" class="h-4 w-4" />
+                </a>
+                {{-- Tautan menuju halaman login admin desa di menu ponsel --}}
+                <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700">
+                    {{-- Ikon gembok untuk login admin --}}
+                    <x-icon name="lock" class="h-4 w-4" />
+                    {{-- Teks tombol masuk admin --}}
+                    <span>Masuk Admin</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
