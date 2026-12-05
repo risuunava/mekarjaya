@@ -136,14 +136,14 @@
                             {{-- Uraian singkat manfaat dan cara kerja layanan --}}
                             <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ $service['description'] }}</p>
                         </div>
-                        {{-- Tautan aksi di bagian bawah kartu agar sejajar rata antar kolom --}}
+                        {{-- Tombol aksi di bagian bawah kartu dengan border merah agar jelas dapat diklik --}}
                         <div class="mt-6 border-t border-slate-100 pt-4">
-                            {{-- Link menuju section terkait atau informasi tahap berikutnya --}}
-                            <a href="{{ $service['href'] }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-desa-crimson transition hover:text-desa-crimson-dark">
+                            {{-- Tombol kotak penuh ber-border merah tua sebagai penanda aksi yang dapat diklik --}}
+                            <a href="{{ $service['href'] }}" class="group inline-flex w-full items-center justify-center gap-2 border-2 border-desa-crimson px-4 py-2.5 text-sm font-semibold text-desa-crimson transition hover:bg-desa-crimson hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-desa-crimson/40">
                                 {{-- Label tombol aksi kartu --}}
                                 <span>{{ $service['cta'] }}</span>
-                                {{-- Ikon Feather panah kanan sebagai penanda arah navigasi --}}
-                                <x-icon name="arrow-right" class="h-4 w-4" />
+                                {{-- Ikon Feather panah kanan yang bergeser saat kursor diarahkan --}}
+                                <x-icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                             </a>
                         </div>
                     </article>
