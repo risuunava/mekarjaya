@@ -17,7 +17,33 @@ class Page extends Model
         'judul',
         // Isi konten halaman informasi
         'isi',
-        // Path gambar pendukung halaman
+        // Path atau URL gambar pendukung halaman
         'gambar',
     ];
+
+    // Mengubah kolom slug sebagai kunci pencarian otomatis pada rute model binding
+    public function getRouteKeyName(): string
+    {
+        // Memakai kolom slug agar URL edit admin terbaca jelas seperti /admin/konten/pkk/edit
+        return 'slug';
+    }
+
+    // Mengembalikan URL gambar yang siap ditampilkan di atribut src pada elemen <img>
+    public function imageUrl(): ?string
+    {
+        // Mengembalikan null jika halaman belum memiliki gambar pendukung
+        if (! is_string($this->gambar) || $this->gambar === '') {
+            // Tidak ada gambar yang ditampilkan
+            return null;
+        }
+
+        // Mengembalikan langsung jika sudah berbentuk URL penuh (misalnya dari Supabase Storage)
+        if (str_starts_with($this->gambar, 'http://') || str_starts_with($this->gambar, 'https://')) {
+            // Memakai URL publik eksternal secara langsung
+            return $this->gambar;
+        }
+
+        // Mengubah path lokal (aset images/ atau fallback media/) menjadi URL aplikasi lengkap
+        return asset($this->gambar);
+    }
 }
