@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // Menyimpan kredensial awal seeder admin yang dibaca dari environment variable tanpa menulis password di kode
+    'admin_seed' => [
+        // Nama lengkap akun admin desa bawaan
+        'name' => env('ADMIN_SEED_NAME', 'Admin Desa Mekarjaya'),
+        // Alamat email untuk masuk ke panel admin
+        'email' => env('ADMIN_SEED_EMAIL', 'admin@mekarjaya.desa.id'),
+        // Password awal admin dari .env (kosongkan di kode demi keamanan)
+        'password' => env('ADMIN_SEED_PASSWORD'),
+    ],
+
 ];

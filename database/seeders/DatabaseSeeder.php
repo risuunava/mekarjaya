@@ -1,25 +1,28 @@
 <?php
 
+// Mendefinisikan namespace seeder database Laravel
 namespace Database\Seeders;
 
-use App\Models\User;
+// Mengimpor trait agar model event tidak berjalan berlebihan saat proses seeding massal
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+// Mengimpor kelas dasar Seeder Laravel
 use Illuminate\Database\Seeder;
 
+// Seeder utama yang memanggil seluruh seeder awal proyek Web Desa Mekarjaya
 class DatabaseSeeder extends Seeder
 {
+    // Menonaktifkan event model selama seeding untuk menjaga kecepatan proses
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
+    // Menjalankan seeder admin dan seeder data tempat secara berurutan
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Memanggil AdminSeeder dan VenueSeeder sebagai data awal wajib Tahap 3
+        $this->call([
+            // Membuat akun admin desa berdasarkan kredensial dari .env
+            AdminSeeder::class,
+            // Mengisi data master fasilitas lapangan dan aula
+            VenueSeeder::class,
         ]);
     }
 }
