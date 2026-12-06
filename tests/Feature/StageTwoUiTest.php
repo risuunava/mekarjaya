@@ -3,12 +3,18 @@
 // Mendefinisikan namespace pengujian fitur aplikasi Laravel
 namespace Tests\Feature;
 
+// Mengimpor model User untuk membuat sesi admin uji saat membuka halaman panel admin
+use App\Models\User;
+// Mengimpor trait RefreshDatabase agar tabel users tersedia di SQLite memori pengujian
+use Illuminate\Foundation\Testing\RefreshDatabase;
 // Mengimpor kelas dasar TestCase Laravel untuk simulasi permintaan HTTP
 use Tests\TestCase;
 
 // Kumpulan pengujian fitur untuk memastikan tampilan Tahap 2, dashboard utama, halaman laporan, dan halaman booking berjalan baik
 class StageTwoUiTest extends TestCase
 {
+    // Mereset database pengujian di memori sebelum setiap metode test dijalankan
+    use RefreshDatabase;
     // Memastikan halaman beranda publik tampil lengkap dengan Feather icon, tanpa radius sudut, tanpa titik pemisah, dan tanpa teks yang dihapus
     public function test_landing_page_renders_required_sections_and_sharp_ui(): void
     {
@@ -66,8 +72,10 @@ class StageTwoUiTest extends TestCase
     // Memastikan halaman dashboard utama menampilkan ringkasan eksekutif, antrean prioritas, dan sidebar buka-tutup tanpa tabel besar
     public function test_admin_dashboard_renders_executive_overview_only(): void
     {
-        // Mengirim permintaan GET ke rute dashboard utama admin
-        $response = $this->get('/admin');
+        // Membuat akun admin sementara agar dapat lolos proteksi autentikasi rute admin
+        $admin = User::factory()->create();
+        // Mengirim permintaan GET ke rute dashboard utama admin sebagai admin terautentikasi
+        $response = $this->actingAs($admin)->get('/admin');
 
         // Memastikan halaman dashboard dapat diakses dengan status 200
         $response->assertStatus(200);
@@ -92,8 +100,10 @@ class StageTwoUiTest extends TestCase
     // Memastikan halaman laporan pengaduan terpisah memiliki search, filter, paginasi, dan CTA ubah status
     public function test_admin_reports_page_renders_table_and_controls(): void
     {
+        // Membuat akun admin sementara untuk mengakses halaman laporan terproteksi
+        $admin = User::factory()->create();
         // Mengirim permintaan GET ke rute halaman laporan pengaduan
-        $response = $this->get('/admin/laporan');
+        $response = $this->actingAs($admin)->get('/admin/laporan');
 
         // Memastikan halaman laporan merespons status 200
         $response->assertStatus(200);
@@ -114,8 +124,10 @@ class StageTwoUiTest extends TestCase
     // Memastikan halaman booking fasilitas terpisah memiliki search, filter tempat & status, paginasi, dan CTA Setujui/Tolak
     public function test_admin_bookings_page_renders_table_and_controls(): void
     {
+        // Membuat akun admin sementara untuk mengakses halaman booking terproteksi
+        $admin = User::factory()->create();
         // Mengirim permintaan GET ke rute halaman booking lapangan dan aula
-        $response = $this->get('/admin/booking');
+        $response = $this->actingAs($admin)->get('/admin/booking');
 
         // Memastikan halaman booking merespons status 200
         $response->assertStatus(200);

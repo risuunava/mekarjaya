@@ -125,13 +125,18 @@
                     {{-- Teks tombol beranda publik --}}
                     <span data-sidebar-text class="truncate">Lihat Beranda Publik</span>
                 </a>
-                {{-- Tautan kotak dengan ikon keluar kembali ke halaman login admin --}}
-                <a href="{{ route('login') }}" title="Kembali ke Login" data-sidebar-link class="flex w-full items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-400 transition hover:bg-slate-900 hover:text-white">
-                    {{-- Ikon Feather pintu keluar yang tetap terlihat saat sidebar tertutup --}}
-                    <x-icon name="log-out" class="h-4 w-4 shrink-0" />
-                    {{-- Teks tombol kembali ke halaman login --}}
-                    <span data-sidebar-text class="truncate">Kembali ke Login</span>
-                </a>
+                {{-- Tautan kotak dengan ikon keluar berupa form POST agar logout terlindungi CSRF --}}
+                <form action="{{ route('logout') }}" method="POST">
+                    {{-- Menyertakan token CSRF agar permintaan keluar sesi valid dan aman --}}
+                    @csrf
+                    {{-- Tombol keluar sesi admin dengan perilaku tata letak rel ikon yang sama --}}
+                    <button type="submit" title="Keluar" data-sidebar-link class="flex w-full items-center justify-center gap-2 border border-slate-800 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white">
+                        {{-- Ikon Feather pintu keluar yang tetap terlihat saat sidebar tertutup --}}
+                        <x-icon name="log-out" class="h-4 w-4 shrink-0" />
+                        {{-- Teks tombol keluar sesi admin --}}
+                        <span data-sidebar-text class="truncate">Keluar</span>
+                    </button>
+                </form>
             </div>
         </aside>
         {{-- Kolom utama kanan yang otomatis melebar atau menyempit menyesuaikan lebar sidebar --}}
@@ -153,16 +158,21 @@
                         <p class="text-xs text-slate-500">@yield('page-subtitle', 'Panel Pengelola Desa Mekarjaya (Data Dummy Tahap 2)')</p>
                     </div>
                 </div>
-                {{-- Penanda profil petugas admin dummy bersudut siku di sudut kanan atas --}}
+                {{-- Penanda profil petugas admin yang sedang login di sudut kanan atas --}}
                 <div class="flex items-center gap-2.5">
-                    {{-- Kotak avatar inisial admin desa tanpa border-radius --}}
-                    <span class="flex h-9 w-9 items-center justify-center bg-slate-900 text-xs font-semibold text-white">AD</span>
-                    {{-- Nama dan peran perangkat desa yang disembunyikan pada layar sangat kecil --}}
+                    {{-- Mengambil nama dan email admin yang sedang terautentikasi secara aman --}}
+                    @php($adminUser = auth()->user())
+                    {{-- Kotak avatar inisial dua huruf dari nama admin yang sedang masuk --}}
+                    <span class="flex h-9 w-9 items-center justify-center bg-slate-900 text-xs font-semibold text-white">
+                        {{-- Menampilkan dua huruf awal nama admin dalam huruf kapital --}}
+                        {{ strtoupper(substr($adminUser?->name ?? 'AD', 0, 2)) }}
+                    </span>
+                    {{-- Nama dan email admin aktif yang disembunyikan pada layar sangat kecil --}}
                     <div class="hidden text-right sm:block">
-                        {{-- Nama dummy petugas admin --}}
-                        <p class="text-xs font-semibold text-slate-900">Admin Desa</p>
-                        {{-- Email dummy pengelola portal --}}
-                        <p class="text-[11px] text-slate-500">admin@mekarjaya.desa.id</p>
+                        {{-- Nama admin aktif dari tabel users --}}
+                        <p class="text-xs font-semibold text-slate-900">{{ $adminUser?->name ?? 'Admin Desa' }}</p>
+                        {{-- Email admin aktif dari tabel users --}}
+                        <p class="text-[11px] text-slate-500">{{ $adminUser?->email ?? 'admin@mekarjaya.desa.id' }}</p>
                     </div>
                 </div>
             </header>

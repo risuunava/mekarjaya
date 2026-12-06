@@ -29,13 +29,24 @@
         </nav>
         {{-- Kelompok tombol aksi cepat bersudut siku di sisi kanan navbar untuk layar desktop --}}
         <div class="hidden items-center gap-3 lg:flex">
-            {{-- Tautan tegas dengan Feather icon menuju halaman login khusus perangkat/admin desa --}}
-            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950">
-                {{-- Ikon Feather gembok kecil penanda akses admin --}}
-                <x-icon name="lock" class="h-3.5 w-3.5" />
-                {{-- Teks tombol masuk admin --}}
-                <span>Masuk Admin</span>
-            </a>
+            {{-- Menampilkan tombol langsung ke dashboard jika admin sedang login, atau tombol login jika belum --}}
+            @auth
+                {{-- Tautan cepat menuju dashboard admin saat sesi admin masih aktif --}}
+                <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950">
+                    {{-- Ikon Feather grid penanda panel dashboard --}}
+                    <x-icon name="grid" class="h-3.5 w-3.5" />
+                    {{-- Teks tombol dashboard admin --}}
+                    <span>Dashboard Admin</span>
+                </a>
+            @else
+                {{-- Tautan tegas dengan Feather icon menuju halaman login khusus perangkat/admin desa --}}
+                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950">
+                    {{-- Ikon Feather gembok kecil penanda akses admin --}}
+                    <x-icon name="lock" class="h-3.5 w-3.5" />
+                    {{-- Teks tombol masuk admin --}}
+                    <span>Masuk Admin</span>
+                </a>
+            @endauth
             {{-- Tombol utama kotak berwarna merah tua untuk mengarahkan warga langsung ke layanan online --}}
             <a href="{{ route('home') }}#layanan" class="inline-flex items-center gap-2 bg-desa-crimson px-4 py-2 text-sm font-semibold text-white transition hover:bg-desa-crimson-dark">
                 {{-- Teks tombol layanan online --}}
@@ -81,13 +92,24 @@
                     {{-- Ikon panah kanan --}}
                     <x-icon name="arrow-right" class="h-4 w-4" />
                 </a>
-                {{-- Tautan menuju halaman login admin desa di menu ponsel --}}
-                <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700">
-                    {{-- Ikon gembok untuk login admin --}}
-                    <x-icon name="lock" class="h-4 w-4" />
-                    {{-- Teks tombol masuk admin --}}
-                    <span>Masuk Admin</span>
-                </a>
+                {{-- Menampilkan link dashboard jika sudah login admin, atau link login untuk tamu --}}
+                @auth
+                    {{-- Tautan cepat ke dashboard admin di menu ponsel --}}
+                    <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700">
+                        {{-- Ikon grid dashboard --}}
+                        <x-icon name="grid" class="h-4 w-4" />
+                        {{-- Teks tombol dashboard admin --}}
+                        <span>Dashboard Admin</span>
+                    </a>
+                @else
+                    {{-- Tautan menuju halaman login admin desa di menu ponsel --}}
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700">
+                        {{-- Ikon gembok untuk login admin --}}
+                        <x-icon name="lock" class="h-4 w-4" />
+                        {{-- Teks tombol masuk admin --}}
+                        <span>Masuk Admin</span>
+                    </a>
+                @endauth
             </div>
         </div>
     </div>

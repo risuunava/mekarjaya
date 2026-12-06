@@ -21,9 +21,25 @@
                     Halaman ini khusus perangkat Desa Mekarjaya. Warga dapat menggunakan layanan langsung dari beranda tanpa login.
                 </p>
             </div>
-            {{-- Form login tampilan saja pada Tahap 2 (proses autentikasi diaktifkan pada Tahap 3) --}}
-            <form action="{{ route('admin.dashboard') }}" method="GET" class="mt-7 space-y-5">
-                {{-- Menyertakan token CSRF sebagai persiapan keamanan standar Laravel --}}
+            {{-- Menampilkan pesan status singkat setelah logout atau pengalihan sesi --}}
+            @if (session('status'))
+                {{-- Kotak notifikasi hijau bersudut siku untuk pesan status autentikasi --}}
+                <div class="mt-6 border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900" role="status">
+                    {{-- Mencetak pesan status dari sesi Laravel --}}
+                    {{ session('status') }}
+                </div>
+            @endif
+            {{-- Menampilkan kotak peringatan jika validasi atau kredensial login gagal --}}
+            @if ($errors->any())
+                {{-- Kotak peringatan merah bersudut siku agar kesalahan login langsung terlihat --}}
+                <div class="mt-6 border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-900" role="alert">
+                    {{-- Menampilkan pesan error pertama yang terjadi saat percobaan masuk --}}
+                    {{ $errors->first() }}
+                </div>
+            @endif
+            {{-- Form autentikasi admin menggunakan metode POST dan perlindungan CSRF --}}
+            <form action="{{ route('login.attempt') }}" method="POST" class="mt-7 space-y-5">
+                {{-- Menyertakan token CSRF wajib Laravel untuk mencegah pengiriman form palsu --}}
                 @csrf
                 {{-- Kelompok input alamat email admin desa --}}
                 <div>
@@ -36,8 +52,8 @@
                             {{-- Memanggil ikon Feather email --}}
                             <x-icon name="mail" class="h-4 w-4" />
                         </span>
-                        {{-- Input email bersudut siku tanpa border-radius dengan jarak kiri untuk ikon --}}
-                        <input id="email" name="email" type="email" autocomplete="email" placeholder="admin@mekarjaya.desa.id" class="block w-full border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition focus:border-desa-crimson focus:outline-none focus:ring-2 focus:ring-desa-crimson/20">
+                        {{-- Input email bersudut siku yang mempertahankan isian sebelumnya saat gagal --}}
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" placeholder="admin@mekarjaya.desa.id" class="block w-full border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition focus:border-desa-crimson focus:outline-none focus:ring-2 focus:ring-desa-crimson/20">
                     </div>
                 </div>
                 {{-- Kelompok input kata sandi admin desa --}}
@@ -51,11 +67,11 @@
                             {{-- Memanggil ikon Feather gembok --}}
                             <x-icon name="lock" class="h-4 w-4" />
                         </span>
-                        {{-- Input password bertipe tersembunyi bersudut siku tanpa border-radius --}}
-                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password admin" class="block w-full border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition focus:border-desa-crimson focus:outline-none focus:ring-2 focus:ring-desa-crimson/20">
+                        {{-- Input password wajib diisi bertipe tersembunyi bersudut siku --}}
+                        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Masukkan password admin" class="block w-full border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition focus:border-desa-crimson focus:outline-none focus:ring-2 focus:ring-desa-crimson/20">
                     </div>
                 </div>
-                {{-- Baris opsi ingat saya di sisi kiri form --}}
+                {{-- Baris opsi ingat perangkat ini untuk mempertahankan sesi login admin --}}
                 <div class="flex items-center justify-between text-xs text-slate-600">
                     {{-- Checkbox opsional agar sesi admin tetap masuk pada perangkat tepercaya --}}
                     <label class="inline-flex cursor-pointer items-center gap-2">
@@ -64,8 +80,8 @@
                         {{-- Label keterangan checkbox --}}
                         <span>Ingat perangkat ini</span>
                     </label>
-                    {{-- Keterangan status tahap 2 bahwa halaman baru berupa tampilan --}}
-                    <span class="text-slate-400">Mode Pratinjau UI</span>
+                    {{-- Penanda koneksi aman khusus admin --}}
+                    <span class="text-slate-500">Akses Terbatas</span>
                 </div>
                 {{-- Tombol kirim kotak tajam disertai ikon masuk Feather --}}
                 <button type="submit" class="inline-flex w-full items-center justify-center gap-2 bg-desa-crimson px-4 py-3 text-sm font-semibold text-white transition hover:bg-desa-crimson-dark">
@@ -75,7 +91,7 @@
                     <span>Masuk ke Dashboard Admin</span>
                 </button>
             </form>
-            {{-- Kotak catatan kecil bersudut siku di bawah form untuk mempermudah pengujian Tahap 2 --}}
+            {{-- Kotak catatan kecil bersudut siku di bawah form untuk kembali ke layanan warga --}}
             <div class="mt-6 border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs text-slate-600">
                 {{-- Tautan kembali ke beranda publik dengan ikon panah kiri --}}
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 font-semibold text-desa-crimson hover:underline">
