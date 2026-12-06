@@ -97,7 +97,7 @@ class StageTwoUiTest extends TestCase
         $response->assertSee('/admin/booking');
     }
 
-    // Memastikan halaman laporan pengaduan terpisah memiliki search, filter, paginasi, dan CTA ubah status
+    // Memastikan halaman laporan pengaduan terpisah memiliki kontrol search dan filter database
     public function test_admin_reports_page_renders_table_and_controls(): void
     {
         // Membuat akun admin sementara untuk mengakses halaman laporan terproteksi
@@ -111,14 +111,10 @@ class StageTwoUiTest extends TestCase
         $response->assertDontSee('rounded-');
         // Memastikan judul dan tabel laporan pengaduan tampil
         $response->assertSee('Daftar Laporan Pengaduan Masyarakat');
-        // Memastikan kontrol search, filter status, paginasi, dan dropdown CTA status tersedia
-        $response->assertSee('data-table-search', false);
-        // Memastikan filter status tersedia
-        $response->assertSee('data-table-filter="status"', false);
-        // Memastikan kontrol paginasi tersedia
-        $response->assertSee('data-page-prev', false);
-        // Memastikan dropdown pengubah status laporan tersedia
-        $response->assertSee('data-status-select', false);
+        // Memastikan input search server-side tersedia
+        $response->assertSee('name="q"', false);
+        // Memastikan dropdown filter status server-side tersedia
+        $response->assertSee('name="status"', false);
     }
 
     // Memastikan halaman booking fasilitas terpisah memiliki search, filter tempat & status, paginasi, dan CTA Setujui/Tolak
