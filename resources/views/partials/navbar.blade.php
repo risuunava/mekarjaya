@@ -15,17 +15,19 @@
             </span>
         </a>
         {{-- Menu navigasi horizontal yang hanya tampil mulai ukuran layar desktop (lg) --}}
-        <nav class="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
+        <nav class="hidden items-center gap-6 lg:flex" aria-label="Navigasi utama">
             {{-- Tautan menuju bagian awal beranda --}}
             <a href="{{ route('home') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Beranda</a>
-            {{-- Tautan menuju ringkasan profil dan statistik penduduk desa --}}
-            <a href="{{ route('home') }}#profil-desa" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Profil Desa</a>
-            {{-- Tautan menuju informasi PKK dan jadwal Posyandu --}}
-            <a href="{{ route('home') }}#pkk-posyandu" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">PKK &amp; Posyandu</a>
-            {{-- Tautan menuju kartu layanan pengaduan dan booking fasilitas --}}
-            <a href="{{ route('home') }}#layanan" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Layanan Warga</a>
+            {{-- Tautan menuju halaman publik Profil & Informasi Desa --}}
+            <a href="{{ route('pages.desa') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Profil Desa</a>
+            {{-- Tautan menuju halaman publik Program PKK Desa --}}
+            <a href="{{ route('pages.pkk') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">PKK</a>
+            {{-- Tautan menuju halaman publik Jadwal Posyandu --}}
+            <a href="{{ route('pages.posyandu') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Posyandu</a>
+            {{-- Tautan menuju halaman formulir pengaduan masyarakat tanpa login --}}
+            <a href="{{ route('complaints.create') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Pengaduan</a>
             {{-- Tautan menuju etalase produk UMKM Wanita Desa Mekarjaya --}}
-            <a href="{{ route('home') }}#umkm" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Katalog UMKM</a>
+            <a href="{{ route('home') }}#umkm" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">UMKM</a>
         </nav>
         {{-- Kelompok tombol aksi cepat bersudut siku di sisi kanan navbar untuk layar desktop --}}
         <div class="hidden items-center gap-3 lg:flex">
@@ -75,10 +77,14 @@
         <div class="flex flex-col space-y-1">
             {{-- Tautan beranda versi ponsel --}}
             <a href="{{ route('home') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Beranda</a>
-            {{-- Tautan profil dan statistik desa versi ponsel --}}
-            <a href="{{ route('home') }}#profil-desa" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Profil Desa</a>
-            {{-- Tautan informasi PKK dan Posyandu versi ponsel --}}
-            <a href="{{ route('home') }}#pkk-posyandu" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">PKK &amp; Posyandu</a>
+            {{-- Tautan halaman profil desa versi ponsel --}}
+            <a href="{{ route('pages.desa') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Profil Desa</a>
+            {{-- Tautan halaman PKK desa versi ponsel --}}
+            <a href="{{ route('pages.pkk') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">PKK</a>
+            {{-- Tautan halaman Posyandu versi ponsel --}}
+            <a href="{{ route('pages.posyandu') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Posyandu</a>
+            {{-- Tautan menuju halaman form pengaduan masyarakat versi ponsel --}}
+            <a href="{{ route('complaints.create') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Pengaduan Warga</a>
             {{-- Tautan layanan warga tanpa login versi ponsel --}}
             <a href="{{ route('home') }}#layanan" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Layanan Warga</a>
             {{-- Tautan katalog produk UMKM versi ponsel --}}

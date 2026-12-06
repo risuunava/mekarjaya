@@ -44,14 +44,14 @@
             <div>
                 {{-- Judul kelompok tautan informasi publik --}}
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-white">Informasi Publik</h3>
-                {{-- Daftar tautan informasi desa yang rapi secara vertikal --}}
+                {{-- Daftar tautan informasi desa yang mengarah ke halaman publik masing-masing --}}
                 <ul class="mt-4 space-y-2.5 text-sm">
-                    {{-- Tautan ke bagian profil dan statistik desa --}}
-                    <li><a href="{{ route('home') }}#profil-desa" class="transition hover:text-white">Profil &amp; Statistik Desa</a></li>
-                    {{-- Tautan ke informasi kegiatan PKK --}}
-                    <li><a href="{{ route('home') }}#pkk-posyandu" class="transition hover:text-white">Program PKK Desa</a></li>
-                    {{-- Tautan ke jadwal kegiatan Posyandu --}}
-                    <li><a href="{{ route('home') }}#pkk-posyandu" class="transition hover:text-white">Jadwal Posyandu</a></li>
+                    {{-- Tautan ke halaman publik Profil & Informasi Desa --}}
+                    <li><a href="{{ route('pages.desa') }}" class="transition hover:text-white">Profil &amp; Informasi Desa</a></li>
+                    {{-- Tautan ke halaman publik Program PKK Desa --}}
+                    <li><a href="{{ route('pages.pkk') }}" class="transition hover:text-white">Program PKK Desa</a></li>
+                    {{-- Tautan ke halaman publik Jadwal Posyandu --}}
+                    <li><a href="{{ route('pages.posyandu') }}" class="transition hover:text-white">Jadwal Posyandu</a></li>
                     {{-- Tautan ke dokumentasi kegiatan terbaru desa --}}
                     <li><a href="{{ route('home') }}#kegiatan" class="transition hover:text-white">Agenda &amp; Kegiatan</a></li>
                 </ul>
@@ -62,8 +62,8 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-white">Layanan Warga</h3>
                 {{-- Daftar layanan inti yang tersedia tanpa login warga --}}
                 <ul class="mt-4 space-y-2.5 text-sm">
-                    {{-- Tautan menuju informasi layanan pengaduan masyarakat --}}
-                    <li><a href="{{ route('home') }}#layanan" class="transition hover:text-white">Pengaduan Masyarakat</a></li>
+                    {{-- Tautan langsung ke formulir pengaduan masyarakat --}}
+                    <li><a href="{{ route('complaints.create') }}" class="transition hover:text-white">Pengaduan Masyarakat</a></li>
                     {{-- Tautan menuju informasi booking lapangan dan aula --}}
                     <li><a href="{{ route('home') }}#layanan" class="transition hover:text-white">Booking Lapangan &amp; Aula</a></li>
                     {{-- Tautan menuju pendaftaran UMKM Wanita --}}

@@ -201,6 +201,16 @@
                             {{-- Menampilkan jadwal rutin kegiatan --}}
                             <span>{{ $program['schedule'] }}</span>
                         </div>
+                        {{-- Tautan menuju halaman publik lengkap PKK atau Posyandu --}}
+                        <div class="mt-5">
+                            {{-- Link kotak menuju detail halaman informasi --}}
+                            <a href="{{ $program['href'] }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-desa-crimson transition hover:text-desa-crimson-dark">
+                                {{-- Label tautan baca selengkapnya --}}
+                                <span>Baca Halaman Lengkap</span>
+                                {{-- Ikon Feather panah kanan --}}
+                                <x-icon name="arrow-right" class="h-4 w-4" />
+                            </a>
+                        </div>
                     </article>
                 @endforeach
             </div>
