@@ -68,7 +68,7 @@
                     <span data-sidebar-text class="truncate">Dashboard Utama</span>
                 </a>
                 {{-- Menu halaman khusus tabel laporan pengaduan warga --}}
-                <a href="{{ route('admin.reports') }}" title="Laporan Pengaduan" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.reports') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <a href="{{ route('admin.reports') }}" title="Laporan Pengaduan" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.reports*') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
                     {{-- Kelompok ikon dan nama menu laporan pengaduan --}}
                     <span class="flex items-center gap-3 min-w-0">
                         {{-- Ikon Feather balon pesan yang selalu terlihat --}}
@@ -76,8 +76,10 @@
                         {{-- Nama menu laporan pengaduan warga --}}
                         <span data-sidebar-text class="truncate">Laporan Pengaduan</span>
                     </span>
-                    {{-- Penanda kotak jumlah laporan baru yang disembunyikan saat sidebar dilipat --}}
-                    <span data-sidebar-badge data-sidebar-count="laporan-baru" class="shrink-0 border border-red-500/40 bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-200">3</span>
+                    {{-- Menghitung jumlah pengaduan berstatus baru secara langsung bila tabel sudah tersedia --}}
+                    @php($newComplaintCount = \Illuminate\Support\Facades\Schema::hasTable('complaints') ? \App\Models\Complaint::where('status', 'baru')->count() : 0)
+                    {{-- Penanda kotak jumlah laporan baru yang selalu akurat --}}
+                    <span data-sidebar-badge data-sidebar-count="laporan-baru" class="shrink-0 border border-red-500/40 bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-200">{{ $newComplaintCount }}</span>
                 </a>
                 {{-- Menu halaman khusus tabel booking lapangan dan aula --}}
                 <a href="{{ route('admin.bookings') }}" title="Booking Lapangan &amp; Aula" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.bookings') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
@@ -91,17 +93,17 @@
                     {{-- Penanda kotak jumlah booking menunggu yang disembunyikan saat sidebar dilipat --}}
                     <span data-sidebar-badge data-sidebar-count="booking-menunggu" class="shrink-0 border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-200">3</span>
                 </a>
-                {{-- Item menu pratinjau untuk pengelolaan konten desa, PKK, dan Posyandu pada Tahap 4 --}}
-                <a href="{{ route('admin.dashboard') }}#ringkasan-status" title="Konten Desa &amp; PKK (Tahap 4)" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white">
+                {{-- Menu pengelolaan konten dan gambar halaman desa, PKK, dan Posyandu --}}
+                <a href="{{ route('admin.pages.index') }}" title="Konten Desa, PKK &amp; Posyandu" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.pages.*') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
                     {{-- Kelompok ikon dan nama menu konten desa --}}
                     <span class="flex items-center gap-3 min-w-0">
                         {{-- Ikon Feather dokumen teks yang selalu terlihat --}}
-                        <x-icon name="file-text" class="h-4 w-4 shrink-0 text-slate-400" />
+                        <x-icon name="file-text" class="h-4 w-4 shrink-0" />
                         {{-- Nama menu pengelolaan konten informasi desa --}}
                         <span data-sidebar-text class="truncate">Konten Desa &amp; PKK</span>
                     </span>
-                    {{-- Penanda kotak tahap pengembangan yang disembunyikan saat sidebar dilipat --}}
-                    <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">Tahap 4</span>
+                    {{-- Penanda kotak jumlah halaman informasi yang dikelola --}}
+                    <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-200">3</span>
                 </a>
                 {{-- Item menu pratinjau untuk verifikasi UMKM dan produk pada Tahap 7 --}}
                 <a href="{{ route('admin.dashboard') }}#ringkasan-status" title="UMKM &amp; Produk (Tahap 7)" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white">

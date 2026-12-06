@@ -1,7 +1,13 @@
 <?php
 
+// Mengimpor controller pengelola pengaduan warga pada panel admin
+use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
+// Mengimpor controller pengelola konten halaman desa, PKK, dan Posyandu di panel admin
+use App\Http\Controllers\Admin\PageContentController;
 // Mengimpor AuthController untuk menangani tampilan dan proses login serta logout admin
 use App\Http\Controllers\AuthController;
+// Mengimpor controller publik pengaduan masyarakat tanpa login warga
+use App\Http\Controllers\ComplaintController;
 // Mengimpor PageController yang melayani halaman publik dan panel admin
 use App\Http\Controllers\PageController;
 // Mengimpor facade Route untuk mendaftarkan rute halaman web Laravel
@@ -9,6 +15,25 @@ use Illuminate\Support\Facades\Route;
 
 // Rute halaman beranda publik Desa Mekarjaya tanpa memerlukan login warga
 Route::get('/', [PageController::class, 'home'])->name('home');
+
+// Rute tiga halaman informasi publik desa, PKK, dan Posyandu yang dapat diakses warga tanpa login
+Route::get('/desa', [PageController::class, 'showDesa'])->name('pages.desa');
+// Rute halaman publik informasi Program PKK Desa Mekarjaya
+Route::get('/pkk', [PageController::class, 'showPkk'])->name('pages.pkk');
+// Rute halaman publik informasi dan jadwal Posyandu desa
+Route::get('/posyandu', [PageController::class, 'showPosyandu'])->name('pages.posyandu');
+
+// Rute formulir pengaduan masyarakat tanpa login warga
+Route::get('/pengaduan', [ComplaintController::class, 'create'])->name('complaints.create');
+// Rute pengiriman pengaduan masyarakat dengan validasi, pembatasan spam, dan upload KTP privat
+Route::post('/pengaduan', [ComplaintController::class, 'store'])->name('complaints.store');
+
+// Rute penyajian gambar publik cadangan dari disk lokal apabila Supabase Storage belum dikonfigurasi
+Route::get('/media/{path}', [PageController::class, 'servePublicMedia'])
+    // Mengizinkan path bertingkat seperti pages/nama-file.jpg pada parameter URL
+    ->where('path', '.*')
+    // Memberi nama rute media publik untuk referensi internal
+    ->name('media.public');
 
 // Kelompok rute login yang hanya dapat diakses ketika admin belum masuk (tamu)
 Route::middleware('guest')->group(function () {
@@ -35,8 +60,26 @@ Route::middleware('auth')
     ->group(function () {
         // Rute dashboard utama admin berisi kartu ringkasan dan pantauan prioritas layanan
         Route::get('/', [PageController::class, 'adminDashboard'])->name('dashboard');
-        // Rute halaman khusus tabel laporan pengaduan masyarakat
-        Route::get('/laporan', [PageController::class, 'adminReports'])->name('reports');
+        // Rute halaman daftar pengaduan warga nyata dari database
+        Route::get('/laporan', [AdminComplaintController::class, 'index'])->name('reports');
+        // Rute pembaruan status pengaduan warga oleh admin
+        Route::patch('/laporan/{complaint}/status', [AdminComplaintController::class, 'updateStatus'])->name('reports.status');
+        // Rute pembangkit signed URL berdurasi singkat untuk melihat foto KTP pelapor
+        Route::get('/laporan/{complaint}/ktp', [AdminComplaintController::class, 'showKtp'])->name('reports.ktp');
+        // Rute penyajian foto KTP cadangan lokal yang mewajibkan admin login sekaligus tanda tangan URL valid
+        Route::get('/ktp-lokal/{path}', [AdminComplaintController::class, 'serveLocalKtp'])
+            // Mengizinkan path bertingkat di bawah ktp/
+            ->where('path', '.*')
+            // Memaksa verifikasi signed URL sementara agar tautan kedaluwarsa ditolak
+            ->middleware('signed')
+            // Memberi nama rute penyajian KTP lokal
+            ->name('ktp.local');
         // Rute halaman khusus tabel booking lapangan dan aula
         Route::get('/booking', [PageController::class, 'adminBookings'])->name('bookings');
+        // Rute daftar konten halaman desa, PKK, dan Posyandu yang dapat diedit admin
+        Route::get('/konten', [PageContentController::class, 'index'])->name('pages.index');
+        // Rute formulir edit konten dan gambar untuk satu halaman berdasarkan slug
+        Route::get('/konten/{page}/edit', [PageContentController::class, 'edit'])->name('pages.edit');
+        // Rute penyimpanan pembaruan konten dan gambar halaman ke database
+        Route::put('/konten/{page}', [PageContentController::class, 'update'])->name('pages.update');
     });
