@@ -155,8 +155,64 @@
                     </form>
                 </div>
 
-                {{-- Kolom samping berisi informasi perlindungan data KTP dan alur tindak lanjut --}}
+                {{-- Kolom samping berisi fitur cek status laporan, keamanan KTP, dan alur tindak lanjut --}}
                 <aside class="space-y-6 lg:col-span-4">
+                    {{-- Kotak fitur cek status laporan menggunakan nomor referensi # --}}
+                    <div class="border border-slate-200 border-t-2 border-t-desa-crimson bg-white p-6">
+                        {{-- Baris ikon pencarian Feather dan judul cek laporan --}}
+                        <div class="flex items-center gap-2.5">
+                            {{-- Ikon Feather pencarian --}}
+                            <x-icon name="search" class="h-4 w-4 text-desa-crimson" />
+                            {{-- Judul kotak cek status laporan --}}
+                            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-950">Cek Status Laporan</h2>
+                        </div>
+                        {{-- Penjelasan singkat cara mengecek status pengaduan --}}
+                        <p class="mt-2 text-xs text-slate-500">Masukkan angka nomor referensi pengaduan Anda (contoh: 12 atau #12) untuk melihat status penanganan.</p>
+
+                        {{-- Formulir pencarian status laporan via GET --}}
+                        <form method="GET" action="{{ route('complaints.create') }}" class="mt-4 flex gap-2">
+                            {{-- Input nomor referensi laporan --}}
+                            <input name="kode" type="text" value="{{ $checkedCode ?? '' }}" placeholder="Contoh: 12" class="w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-desa-crimson focus:outline-none">
+                            {{-- Tombol kirim pencarian status --}}
+                            <button type="submit" class="shrink-0 bg-desa-crimson px-4 py-2 text-xs font-semibold text-white transition hover:bg-desa-crimson-dark">
+                                Cek
+                            </button>
+                        </form>
+
+                        {{-- Menampilkan hasil pencarian status laporan jika warga sudah memasukkan kode --}}
+                        @if (!empty($checkedCode))
+                            {{-- Kotak hasil pencarian laporan --}}
+                            <div class="mt-4 border border-slate-200 bg-slate-50 p-4 text-xs">
+                                {{-- Jika laporan dengan nomor referensi tersebut ditemukan --}}
+                                @if ($checkedComplaint)
+                                    {{-- Menentukan warna badge sesuai status laporan --}}
+                                    @php
+                                        // Memilih kelas warna badge berdasarkan status baru, diproses, atau selesai
+                                        $complaintBadge = match ($checkedComplaint->status) {
+                                            'selesai' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                                            'diproses' => 'bg-blue-50 text-blue-800 border-blue-200',
+                                            default => 'bg-amber-50 text-amber-800 border-amber-200',
+                                        };
+                                    @endphp
+                                    {{-- Baris nomor referensi dan badge status --}}
+                                    <div class="flex items-center justify-between gap-2">
+                                        {{-- Nomor referensi laporan --}}
+                                        <span class="font-semibold text-slate-950">Laporan #{{ $checkedComplaint->id }}</span>
+                                        {{-- Badge status penanganan --}}
+                                        <span class="border px-2 py-0.5 text-[11px] font-semibold uppercase {{ $complaintBadge }}">{{ $checkedComplaint->status }}</span>
+                                    </div>
+                                    {{-- Tanggal masuk laporan --}}
+                                    <p class="mt-1.5 text-slate-500">Dikirim: {{ $checkedComplaint->created_at?->translatedFormat('d M Y H:i') }}</p>
+                                    {{-- Ringkasan isi laporan tanpa menampilkan data pribadi pelapor --}}
+                                    <p class="mt-2 leading-relaxed text-slate-700">{{ \Illuminate\Support\Str::limit($checkedComplaint->isi, 120) }}</p>
+                                @else
+                                    {{-- Pesan jika nomor referensi laporan tidak ditemukan --}}
+                                    <p class="font-medium text-rose-700">Laporan dengan nomor #{{ $checkedCode }} tidak ditemukan. Periksa kembali angka referensi Anda.</p>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+
                     {{-- Kotak penjelasan keamanan foto KTP warga --}}
                     <div class="border border-slate-200 border-t-2 border-t-slate-900 bg-white p-6">
                         {{-- Baris ikon gembok Feather dan judul keamanan data --}}

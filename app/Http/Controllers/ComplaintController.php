@@ -21,11 +21,22 @@ use Throwable;
 // Controller publik untuk menerima pengaduan masyarakat tanpa memerlukan login warga
 class ComplaintController extends Controller
 {
-    // Menampilkan formulir pengaduan masyarakat lengkap dengan persetujuan penggunaan data
-    public function create(): View
+    // Menampilkan formulir pengaduan masyarakat serta hasil pencarian status laporan berdasarkan nomor referensi
+    public function create(Request $request): View
     {
-        // Merender halaman form pengaduan warga
-        return view('complaints.create');
+        // Membaca parameter kode referensi dari query string dan menghapus tanda # jika diketik warga
+        $checkedCode = ltrim(trim((string) $request->query('kode', '')), '#');
+        // Menyiapkan variabel hasil pencarian laporan bernilai null secara bawaan
+        $checkedComplaint = null;
+
+        // Mencari laporan di database jika warga memasukkan angka nomor referensi yang valid
+        if ($checkedCode !== '' && ctype_digit($checkedCode)) {
+            // Mengambil data laporan berdasarkan ID referensi
+            $checkedComplaint = Complaint::find((int) $checkedCode);
+        }
+
+        // Merender halaman form pengaduan warga beserta hasil cek status jika ada
+        return view('complaints.create', compact('checkedComplaint', 'checkedCode'));
     }
 
     // Memvalidasi, membatasi spam, mengunggah KTP ke bucket privat, dan menyimpan pengaduan
