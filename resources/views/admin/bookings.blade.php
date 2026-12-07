@@ -1,4 +1,4 @@
-{{-- Mewarisi kerangka layout panel admin yang sudah memuat sidebar buka-tutup dan header responsif --}}
+{{-- Mewarisi kerangka layout panel admin yang sudah memuat sidebar tetap dan header responsif --}}
 @extends('layouts.admin')
 
 {{-- Menentukan judul tab browser untuk halaman booking fasilitas --}}
@@ -8,86 +8,90 @@
 @section('page-title', 'Booking Lapangan & Aula')
 
 {{-- Menentukan subjudul singkat halaman booking fasilitas --}}
-@section('page-subtitle', 'Tinjau pengajuan sewa fasilitas, cek jadwal, dan setujui atau tolak permintaan')
+@section('page-subtitle', 'Tinjau pengajuan sewa fasilitas dari database, buka KTP via signed URL, dan setujui atau tolak')
 
 {{-- Membuka blok konten utama halaman booking fasilitas --}}
 @section('content')
-    {{-- Grid tiga kartu ringkasan status pengajuan booking fasilitas --}}
+    {{-- Grid tiga kartu ringkasan status pengajuan booking nyata dari database --}}
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Ringkasan status booking">
-        {{-- Kartu jumlah pengajuan booking berstatus Menunggu --}}
+        {{-- Kartu jumlah pengajuan booking berstatus menunggu --}}
         <div class="border border-slate-200 border-t-2 border-t-amber-500 bg-white p-5">
             {{-- Label status menunggu konfirmasi --}}
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Menunggu Persetujuan</p>
-            {{-- Angka jumlah booking menunggu yang ikut terbarui otomatis --}}
-            <p data-summary-value="booking-menunggu" class="mt-2 text-3xl font-semibold text-slate-950">{{ $bookingSummary['menunggu'] }}</p>
+            {{-- Angka jumlah booking menunggu dari tabel bookings --}}
+            <p class="mt-2 text-3xl font-semibold text-slate-950">{{ $bookingSummary['menunggu'] }}</p>
             {{-- Keterangan singkat status menunggu --}}
             <p class="mt-1 text-xs text-slate-600">Perlu konfirmasi jadwal agar tidak bentrok</p>
         </div>
-        {{-- Kartu jumlah jadwal booking berstatus Disetujui --}}
+        {{-- Kartu jumlah jadwal booking berstatus disetujui --}}
         <div class="border border-slate-200 border-t-2 border-t-emerald-600 bg-white p-5">
             {{-- Label status disetujui --}}
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jadwal Disetujui</p>
-            {{-- Angka jumlah booking disetujui yang ikut terbarui otomatis --}}
-            <p data-summary-value="booking-disetujui" class="mt-2 text-3xl font-semibold text-slate-950">{{ $bookingSummary['disetujui'] }}</p>
+            {{-- Angka jumlah booking disetujui dari tabel bookings --}}
+            <p class="mt-2 text-3xl font-semibold text-slate-950">{{ $bookingSummary['disetujui'] }}</p>
             {{-- Keterangan singkat status disetujui --}}
             <p class="mt-1 text-xs text-slate-600">Jadwal resmi terpakai warga</p>
         </div>
-        {{-- Kartu jumlah pengajuan booking berstatus Ditolak --}}
+        {{-- Kartu jumlah pengajuan booking berstatus ditolak --}}
         <div class="border border-slate-200 border-t-2 border-t-red-600 bg-white p-5">
             {{-- Label status ditolak --}}
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pengajuan Ditolak</p>
-            {{-- Angka jumlah booking ditolak yang ikut terbarui otomatis --}}
-            <p data-summary-value="booking-ditolak" class="mt-2 text-3xl font-semibold text-slate-950">{{ $bookingSummary['ditolak'] }}</p>
+            {{-- Angka jumlah booking ditolak dari tabel bookings --}}
+            <p class="mt-2 text-3xl font-semibold text-slate-950">{{ $bookingSummary['ditolak'] }}</p>
             {{-- Keterangan singkat status ditolak --}}
             <p class="mt-1 text-xs text-slate-600">Tidak disetujui atau jadwal bentrok</p>
         </div>
     </section>
 
-    {{-- Banner umpan balik singkat yang muncul saat admin menekan tombol Setujui atau Tolak --}}
-    <div id="status-feedback-banner" class="mt-6 hidden items-center justify-between gap-3 border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status" aria-live="polite">
-        {{-- Pesan konfirmasi perubahan status di sebelah kiri banner --}}
-        <div class="flex items-center gap-2.5">
-            {{-- Ikon Feather centang penanda status berhasil diubah --}}
+    {{-- Menampilkan notifikasi sukses saat admin berhasil menyetujui atau menolak booking --}}
+    @if (session('status'))
+        {{-- Banner notifikasi hijau bersudut siku --}}
+        <div class="mt-6 flex items-center gap-2.5 border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900" role="status">
+            {{-- Ikon Feather centang --}}
             <x-icon name="check" class="h-4 w-4 shrink-0 text-emerald-700" />
-            {{-- Wadah teks dinamis keterangan booking dan status barunya --}}
-            <span id="status-feedback-text">Status booking berhasil diperbarui.</span>
+            {{-- Pesan konfirmasi keputusan booking --}}
+            <span>{{ session('status') }}</span>
         </div>
-        {{-- Tombol silang untuk menutup banner notifikasi --}}
-        <button id="status-feedback-close" type="button" aria-label="Tutup notifikasi status" class="p-1 text-emerald-700 hover:bg-emerald-100">
-            {{-- Ikon Feather silang --}}
-            <x-icon name="x" class="h-4 w-4" />
-        </button>
-    </div>
+    @endif
 
-    {{-- Tabel khusus booking lapangan dan aula lengkap dengan search, filter tempat & status, paginasi, dan CTA --}}
-    <section data-admin-table="bookings" data-page-size="5" class="mt-6 border border-slate-200 bg-white">
-        {{-- Kepala kartu tabel booking beserta kontrol search dan filter --}}
+    {{-- Menampilkan pesan error apabila persetujuan ditolak karena jadwal bentrok atau gagal membuka KTP --}}
+    @if ($errors->any())
+        {{-- Banner peringatan merah bersudut siku --}}
+        <div class="mt-6 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900" role="alert">
+            {{-- Menampilkan pesan kesalahan pertama --}}
+            {{ $errors->first() }}
+        </div>
+    @endif
+
+    {{-- Tabel khusus booking lapangan dan aula dari database lengkap dengan search, filter, paginasi, KTP, dan CTA --}}
+    <section class="mt-6 border border-slate-200 bg-white">
+        {{-- Kepala kartu tabel booking beserta form pencarian dan filter --}}
         <div class="border-b border-slate-200 px-5 py-4">
-            {{-- Baris judul tabel booking dan lencana jumlah jadwal ditemukan --}}
+            {{-- Baris judul tabel booking dan lencana total jadwal ditemukan --}}
             <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 {{-- Kolom kiri judul tabel booking --}}
                 <div>
                     {{-- Judul daftar pengajuan dan jadwal booking fasilitas --}}
                     <h2 class="text-base font-semibold text-slate-950">Daftar Pengajuan &amp; Jadwal Booking</h2>
-                    {{-- Penjelasan fungsi pencarian, penyaringan tempat, dan tombol keputusan --}}
-                    <p class="text-xs text-slate-500">Saring berdasarkan tempat atau status lalu klik Setujui atau Tolak pada kolom aksi</p>
+                    {{-- Penjelasan fungsi pencarian, anti-bentrok, dan tombol keputusan --}}
+                    <p class="text-xs text-slate-500">Sistem otomatis menolak persetujuan apabila tempat dan waktu bentrok dengan jadwal disetujui lain</p>
                 </div>
-                {{-- Lencana kotak total jadwal ditemukan --}}
-                <span data-table-total class="w-fit border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                    {{ count($bookings) }} data ditemukan
+                {{-- Lencana kotak total data ditemukan --}}
+                <span class="w-fit border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
+                    {{ $bookings->total() }} data ditemukan
                 </span>
             </div>
-            {{-- Bar kontrol search dan dua dropdown filter tanpa border-radius --}}
-            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {{-- Kolom input pencarian teks pemohon, jadwal, atau keperluan --}}
+            {{-- Form GET untuk pencarian kata kunci serta filter tempat dan status di database --}}
+            <form action="{{ route('admin.bookings') }}" method="GET" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {{-- Kolom input pencarian pemohon, alamat, WA, atau keperluan --}}
                 <div class="relative sm:col-span-2">
                     {{-- Ikon Feather kaca pembesar --}}
                     <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         {{-- Memanggil ikon Feather search --}}
                         <x-icon name="search" class="h-4 w-4" />
                     </span>
-                    {{-- Input search untuk menyaring baris jadwal booking secara langsung --}}
-                    <input type="search" data-table-search placeholder="Cari nama pemohon, jadwal, no. WA, atau keperluan..." aria-label="Cari pengajuan booking lapangan dan aula" class="block w-full border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-desa-crimson focus:outline-none">
+                    {{-- Input search yang mempertahankan kata kunci saat berpindah halaman --}}
+                    <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama pemohon, no. WA, atau keperluan..." aria-label="Cari pengajuan booking lapangan dan aula" class="block w-full border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-desa-crimson focus:outline-none">
                 </div>
                 {{-- Dropdown filter tempat fasilitas desa --}}
                 <div class="relative">
@@ -96,35 +100,56 @@
                         {{-- Memanggil ikon Feather filter --}}
                         <x-icon name="filter" class="h-4 w-4" />
                     </span>
-                    {{-- Pilihan tempat fasilitas umum desa --}}
-                    <select data-table-filter="venue" aria-label="Filter berdasarkan tempat fasilitas" class="block w-full border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 focus:border-desa-crimson focus:outline-none">
+                    {{-- Pilihan tempat fasilitas umum desa dari tabel venues --}}
+                    <select name="venue" aria-label="Filter berdasarkan tempat fasilitas" class="block w-full border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 focus:border-desa-crimson focus:outline-none">
                         {{-- Opsi menampilkan seluruh tempat --}}
                         <option value="">Semua Tempat</option>
-                        {{-- Opsi filter Lapangan Desa --}}
-                        <option value="Lapangan Desa">Lapangan Desa</option>
-                        {{-- Opsi filter Aula Balai Desa --}}
-                        <option value="Aula Balai Desa">Aula Balai Desa</option>
+                        {{-- Melakukan perulangan untuk setiap tempat dari tabel venues --}}
+                        @foreach ($venues as $venue)
+                            {{-- Opsi tempat sesuai ID venue --}}
+                            <option value="{{ $venue->id }}" @selected($venueFilter === (string) $venue->id)>{{ $venue->nama }}</option>
+                        @endforeach
                     </select>
                 </div>
                 {{-- Dropdown filter status booking --}}
                 <div>
                     {{-- Pilihan status persetujuan booking --}}
-                    <select data-table-filter="status" aria-label="Filter berdasarkan status booking" class="block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-desa-crimson focus:outline-none">
+                    <select name="status" aria-label="Filter berdasarkan status booking" class="block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-desa-crimson focus:outline-none">
                         {{-- Opsi menampilkan seluruh status booking --}}
                         <option value="">Semua Status</option>
-                        {{-- Opsi filter status Menunggu --}}
-                        <option value="Menunggu">Menunggu</option>
-                        {{-- Opsi filter status Disetujui --}}
-                        <option value="Disetujui">Disetujui</option>
-                        {{-- Opsi filter status Ditolak --}}
-                        <option value="Ditolak">Ditolak</option>
+                        {{-- Opsi status menunggu --}}
+                        <option value="menunggu" @selected($statusFilter === 'menunggu')>Menunggu</option>
+                        {{-- Opsi status disetujui --}}
+                        <option value="disetujui" @selected($statusFilter === 'disetujui')>Disetujui</option>
+                        {{-- Opsi status ditolak --}}
+                        <option value="ditolak" @selected($statusFilter === 'ditolak')>Ditolak</option>
                     </select>
                 </div>
-            </div>
+                {{-- Kelompok tombol terapkan filter dan reset --}}
+                <div class="flex items-center gap-2">
+                    {{-- Tombol submit pencarian dan filter --}}
+                    <button type="submit" class="inline-flex flex-1 items-center justify-center gap-1.5 bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+                        {{-- Ikon Feather search --}}
+                        <x-icon name="search" class="h-4 w-4" />
+                        {{-- Label tombol terapkan --}}
+                        <span>Terapkan</span>
+                    </button>
+                    {{-- Menampilkan tombol reset jika ada filter atau pencarian aktif --}}
+                    @if ($search !== '' || $venueFilter !== '' || $statusFilter !== '')
+                        {{-- Tautan kembali ke daftar tanpa filter --}}
+                        <a href="{{ route('admin.bookings') }}" class="inline-flex items-center justify-center border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </form>
         </div>
+
         {{-- Pembungkus tabel agar dapat digulir horizontal di ponsel --}}
         <div class="overflow-x-auto">
-            {{-- Tabel daftar pengajuan booking fasilitas desa --}}
+            {{-- Peta warna badge Tailwind untuk ketiga status baku booking --}}
+            @php($statusStyles = ['menunggu' => 'bg-amber-50 text-amber-800 ring-amber-600/20', 'disetujui' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'ditolak' => 'bg-red-50 text-red-700 ring-red-600/20'])
+            {{-- Tabel daftar pengajuan booking fasilitas desa dari database --}}
             <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 {{-- Kepala kolom tabel booking --}}
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -132,96 +157,179 @@
                     <tr>
                         {{-- Kolom tempat fasilitas yang dipinjam --}}
                         <th scope="col" class="px-5 py-3.5">Tempat</th>
-                        {{-- Kolom tanggal dan jam pemakaian --}}
+                        {{-- Kolom tanggal dan jam mulai sampai selesai --}}
                         <th scope="col" class="px-5 py-3.5">Jadwal</th>
                         {{-- Kolom nama pemohon dan nomor WhatsApp --}}
                         <th scope="col" class="px-5 py-3.5">Pemohon &amp; WA</th>
                         {{-- Kolom keperluan acara pemakaian fasilitas --}}
                         <th scope="col" class="px-5 py-3.5">Keperluan</th>
+                        {{-- Kolom tautan aman signed URL foto KTP --}}
+                        <th scope="col" class="px-5 py-3.5">KTP</th>
                         {{-- Kolom badge status booking --}}
                         <th scope="col" class="px-5 py-3.5">Status</th>
-                        {{-- Kolom CTA Setujui atau Tolak --}}
+                        {{-- Kolom tombol keputusan Setujui atau Tolak --}}
                         <th scope="col" class="px-5 py-3.5 text-right">Ubah Status</th>
                     </tr>
                 </thead>
-                {{-- Isi baris booking dari data dummy controller --}}
-                <tbody data-table-body class="divide-y divide-slate-100 bg-white">
-                    {{-- Melakukan perulangan untuk setiap pengajuan booking --}}
-                    @foreach ($bookings as $booking)
-                        {{-- Baris booking dengan atribut data untuk search, filter tempat & status, dan label notifikasi --}}
-                        <tr data-table-row data-venue="{{ $booking['venue'] }}" data-status="{{ $booking['status'] }}" data-search="{{ strtolower($booking['venue'] . ' ' . $booking['schedule'] . ' ' . $booking['applicant'] . ' ' . $booking['wa'] . ' ' . $booking['purpose']) }}" data-label="{{ $booking['venue'] }} ({{ $booking['applicant'] }})" class="hover:bg-slate-50/70">
+                {{-- Isi baris booking dari hasil paginasi tabel bookings --}}
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {{-- Melakukan perulangan untuk setiap pengajuan booking atau menampilkan pesan kosong --}}
+                    @forelse ($bookings as $booking)
+                        {{-- Baris satu pengajuan booking fasilitas --}}
+                        <tr class="hover:bg-slate-50/70">
                             {{-- Sel nama fasilitas umum --}}
-                            <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-950">{{ $booking['venue'] }}</td>
-                            {{-- Sel jadwal waktu pemakaian --}}
-                            <td class="whitespace-nowrap px-5 py-3.5 text-slate-700">{{ $booking['schedule'] }}</td>
+                            <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-950">{{ $booking->venue?->nama ?? 'Fasilitas Desa' }}</td>
+                            {{-- Sel jadwal waktu mulai hingga selesai --}}
+                            <td class="whitespace-nowrap px-5 py-3.5 text-xs text-slate-700">
+                                {{-- Tanggal dan jam mulai --}}
+                                <p class="font-medium text-slate-900">{{ $booking->mulai?->translatedFormat('d M Y, H:i') }}</p>
+                                {{-- Tanggal dan jam selesai --}}
+                                <p class="text-slate-500">s.d. {{ $booking->selesai?->translatedFormat('d M Y, H:i') }}</p>
+                            </td>
                             {{-- Sel nama pemohon dan nomor WhatsApp --}}
                             <td class="whitespace-nowrap px-5 py-3.5">
                                 {{-- Nama warga atau lembaga pemohon --}}
-                                <p class="font-medium text-slate-900">{{ $booking['applicant'] }}</p>
+                                <p class="font-medium text-slate-900">{{ $booking->nama }}</p>
                                 {{-- Nomor WhatsApp pemohon --}}
-                                <p class="text-xs text-slate-500">{{ $booking['wa'] }}</p>
+                                <p class="text-xs text-slate-500">{{ $booking->wa }}</p>
                             </td>
                             {{-- Sel keperluan acara pemakaian fasilitas --}}
-                            <td class="min-w-[220px] px-5 py-3.5 text-slate-700">{{ $booking['purpose'] }}</td>
+                            <td class="min-w-[220px] px-5 py-3.5 text-slate-700">{{ $booking->keperluan }}</td>
+                            {{-- Sel tombol buka KTP melalui signed URL berdurasi singkat --}}
+                            <td class="whitespace-nowrap px-5 py-3.5">
+                                {{-- Memeriksa apakah berkas KTP masih tersedia --}}
+                                @if ($booking->ktp_path && ! $booking->ktp_deleted_at)
+                                    {{-- Tautan menuju endpoint signed URL khusus admin di tab baru --}}
+                                    <a href="{{ route('admin.bookings.ktp', $booking) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white">
+                                        {{-- Ikon Feather gembok keamanan KTP --}}
+                                        <x-icon name="lock" class="h-3 w-3" />
+                                        {{-- Teks tombol buka KTP --}}
+                                        <span>Lihat KTP</span>
+                                    </a>
+                                @else
+                                    {{-- Keterangan jika foto KTP telah dihapus sesuai retensi --}}
+                                    <span class="text-xs text-slate-400">Dihapus</span>
+                                @endif
+                            </td>
                             {{-- Sel badge kotak status booking --}}
                             <td class="whitespace-nowrap px-5 py-3.5">
-                                {{-- Badge status yang diperbarui JavaScript saat admin menekan Setujui/Tolak --}}
-                                <span data-status-badge class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset">
-                                    {{ $booking['status'] }}
+                                {{-- Badge status dengan warna sesuai status terbaru --}}
+                                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset {{ $statusStyles[$booking->status] ?? 'bg-slate-100 text-slate-700 ring-slate-300' }}">
+                                    {{-- Mencetak label status booking --}}
+                                    {{ $booking->status }}
                                 </span>
                             </td>
-                            {{-- Sel tombol CTA Setujui dan Tolak --}}
+                            {{-- Sel tombol PATCH Setujui dan Tolak --}}
                             <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                {{-- Kelompok tombol CTA persetujuan booking --}}
+                                {{-- Kelompok dua form PATCH terpisah untuk tombol Setujui dan Tolak --}}
                                 <div class="inline-flex items-center gap-1.5">
-                                    {{-- Tombol CTA Setujui jadwal booking --}}
-                                    <button type="button" data-status-action="Disetujui" class="inline-flex items-center gap-1 border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-600 hover:text-white">
-                                        {{-- Ikon Feather centang --}}
-                                        <x-icon name="check" class="h-3.5 w-3.5" />
-                                        {{-- Label tombol setujui --}}
-                                        <span>Setujui</span>
-                                    </button>
-                                    {{-- Tombol CTA Tolak jadwal booking --}}
-                                    <button type="button" data-status-action="Ditolak" class="inline-flex items-center gap-1 border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 transition hover:bg-red-600 hover:text-white">
-                                        {{-- Ikon Feather silang --}}
-                                        <x-icon name="x" class="h-3.5 w-3.5" />
-                                        {{-- Label tombol tolak --}}
-                                        <span>Tolak</span>
-                                    </button>
+                                    {{-- Form PATCH menyetujui pengajuan booking --}}
+                                    <form action="{{ route('admin.bookings.status', $booking) }}" method="POST">
+                                        {{-- Token CSRF wajib Laravel --}}
+                                        @csrf
+                                        {{-- Metode HTTP PATCH --}}
+                                        @method('PATCH')
+                                        {{-- Nilai status tujuan disetujui --}}
+                                        <input type="hidden" name="status" value="disetujui">
+                                        {{-- Tombol CTA Setujui --}}
+                                        <button type="submit" class="inline-flex items-center gap-1 border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-600 hover:text-white">
+                                            {{-- Ikon Feather centang --}}
+                                            <x-icon name="check" class="h-3.5 w-3.5" />
+                                            {{-- Label tombol setujui --}}
+                                            <span>Setujui</span>
+                                        </button>
+                                    </form>
+                                    {{-- Form PATCH menolak pengajuan booking --}}
+                                    <form action="{{ route('admin.bookings.status', $booking) }}" method="POST">
+                                        {{-- Token CSRF wajib Laravel --}}
+                                        @csrf
+                                        {{-- Metode HTTP PATCH --}}
+                                        @method('PATCH')
+                                        {{-- Nilai status tujuan ditolak --}}
+                                        <input type="hidden" name="status" value="ditolak">
+                                        {{-- Tombol CTA Tolak --}}
+                                        <button type="submit" class="inline-flex items-center gap-1 border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 transition hover:bg-red-600 hover:text-white">
+                                            {{-- Ikon Feather silang --}}
+                                            <x-icon name="x" class="h-3.5 w-3.5" />
+                                            {{-- Label tombol tolak --}}
+                                            <span>Tolak</span>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        {{-- Baris penanda kosong saat belum ada pengajuan booking atau filter tidak cocok --}}
+                        <tr>
+                            {{-- Menggabungkan ketujuh kolom untuk pesan kosong yang rapi --}}
+                            <td colspan="7" class="px-5 py-10 text-center text-sm text-slate-500">
+                                Belum ada pengajuan booking yang masuk atau sesuai filter pencarian.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
-            {{-- Pesan kosong saat filter atau pencarian tidak menemukan jadwal --}}
-            <div data-table-empty class="hidden border-t border-slate-200 px-5 py-8 text-center text-sm text-slate-500">
-                Tidak ada jadwal booking yang cocok dengan pencarian atau filter yang dipilih.
-            </div>
         </div>
-        {{-- Baris kontrol paginasi di bagian bawah tabel booking --}}
+
+        {{-- Baris paginasi bersudut siku di bagian bawah tabel booking --}}
         <div class="flex flex-col items-start justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:flex-row sm:items-center">
             {{-- Teks rentang jadwal yang sedang tampil --}}
-            <p data-pagination-info class="text-xs text-slate-600">Menampilkan jadwal</p>
-            {{-- Kelompok tombol navigasi halaman paginasi --}}
-            <div class="flex flex-wrap items-center gap-1">
-                {{-- Tombol menuju halaman jadwal sebelumnya --}}
-                <button type="button" data-page-prev class="inline-flex items-center gap-1 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
-                    {{-- Ikon Feather panah kiri --}}
-                    <x-icon name="chevron-left" class="h-3.5 w-3.5" />
-                    {{-- Label tombol sebelumnya --}}
-                    <span>Sebelumnya</span>
-                </button>
-                {{-- Wadah nomor halaman yang diisi otomatis oleh JavaScript --}}
-                <div data-page-numbers class="flex items-center gap-1"></div>
-                {{-- Tombol menuju halaman jadwal berikutnya --}}
-                <button type="button" data-page-next class="inline-flex items-center gap-1 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
-                    {{-- Label tombol berikutnya --}}
-                    <span>Berikutnya</span>
-                    {{-- Ikon Feather panah kanan --}}
-                    <x-icon name="chevron-right" class="h-3.5 w-3.5" />
-                </button>
-            </div>
+            <p class="text-xs text-slate-600">
+                {{-- Menampilkan angka rentang jika data tersedia, atau nol jika kosong --}}
+                @if ($bookings->total() > 0)
+                    Menampilkan {{ $bookings->firstItem() }} s.d. {{ $bookings->lastItem() }} dari {{ $bookings->total() }} data
+                @else
+                    Menampilkan 0 data
+                @endif
+            </p>
+            {{-- Menampilkan tombol paginasi hanya jika jumlah halaman lebih dari satu --}}
+            @if ($bookings->hasPages())
+                {{-- Deretan tombol halaman tanpa border-radius --}}
+                <div class="flex flex-wrap items-center gap-1">
+                    {{-- Tombol menuju halaman sebelumnya atau nonaktif di halaman pertama --}}
+                    @if ($bookings->onFirstPage())
+                        {{-- Penanda nonaktif halaman sebelumnya --}}
+                        <span class="inline-flex items-center gap-1 border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-400">
+                            {{-- Ikon panah kiri --}}
+                            <x-icon name="chevron-left" class="h-3.5 w-3.5" />
+                            <span>Sebelumnya</span>
+                        </span>
+                    @else
+                        {{-- Tautan halaman sebelumnya --}}
+                        <a href="{{ $bookings->previousPageUrl() }}" class="inline-flex items-center gap-1 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                            {{-- Ikon panah kiri --}}
+                            <x-icon name="chevron-left" class="h-3.5 w-3.5" />
+                            <span>Sebelumnya</span>
+                        </a>
+                    @endif
+
+                    {{-- Melakukan perulangan nomor halaman yang tersedia --}}
+                    @for ($page = 1; $page <= $bookings->lastPage(); $page++)
+                        {{-- Menyorot nomor halaman aktif dengan warna merah tua --}}
+                        <a href="{{ $bookings->url($page) }}" class="border px-2.5 py-1.5 text-xs font-semibold {{ $page === $bookings->currentPage() ? 'border-desa-crimson bg-desa-crimson text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100' }}">
+                            {{-- Mencetak angka halaman --}}
+                            {{ $page }}
+                        </a>
+                    @endfor
+
+                    {{-- Tombol menuju halaman berikutnya atau nonaktif di halaman terakhir --}}
+                    @if ($bookings->hasMorePages())
+                        {{-- Tautan halaman berikutnya --}}
+                        <a href="{{ $bookings->nextPageUrl() }}" class="inline-flex items-center gap-1 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                            <span>Berikutnya</span>
+                            {{-- Ikon panah kanan --}}
+                            <x-icon name="chevron-right" class="h-3.5 w-3.5" />
+                        </a>
+                    @else
+                        {{-- Penanda nonaktif halaman berikutnya --}}
+                        <span class="inline-flex items-center gap-1 border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-400">
+                            <span>Berikutnya</span>
+                            {{-- Ikon panah kanan --}}
+                            <x-icon name="chevron-right" class="h-3.5 w-3.5" />
+                        </span>
+                    @endif
+                </div>
+            @endif
         </div>
     </section>
 @endsection

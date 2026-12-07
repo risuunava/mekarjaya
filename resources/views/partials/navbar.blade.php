@@ -26,6 +26,8 @@
             <a href="{{ route('pages.posyandu') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Posyandu</a>
             {{-- Tautan menuju halaman formulir pengaduan masyarakat tanpa login --}}
             <a href="{{ route('complaints.create') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Pengaduan</a>
+            {{-- Tautan menuju halaman formulir booking lapangan dan aula --}}
+            <a href="{{ route('bookings.create') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Booking</a>
             {{-- Tautan menuju etalase produk UMKM Wanita Desa Mekarjaya --}}
             <a href="{{ route('home') }}#umkm" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">UMKM</a>
         </nav>
@@ -85,6 +87,8 @@
             <a href="{{ route('pages.posyandu') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Posyandu</a>
             {{-- Tautan menuju halaman form pengaduan masyarakat versi ponsel --}}
             <a href="{{ route('complaints.create') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Pengaduan Warga</a>
+            {{-- Tautan menuju halaman booking lapangan dan aula versi ponsel --}}
+            <a href="{{ route('bookings.create') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Booking Lapangan &amp; Aula</a>
             {{-- Tautan layanan warga tanpa login versi ponsel --}}
             <a href="{{ route('home') }}#layanan" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Layanan Warga</a>
             {{-- Tautan katalog produk UMKM versi ponsel --}}

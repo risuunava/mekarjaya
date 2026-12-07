@@ -64,8 +64,8 @@
                 <ul class="mt-4 space-y-2.5 text-sm">
                     {{-- Tautan langsung ke formulir pengaduan masyarakat --}}
                     <li><a href="{{ route('complaints.create') }}" class="transition hover:text-white">Pengaduan Masyarakat</a></li>
-                    {{-- Tautan menuju informasi booking lapangan dan aula --}}
-                    <li><a href="{{ route('home') }}#layanan" class="transition hover:text-white">Booking Lapangan &amp; Aula</a></li>
+                    {{-- Tautan langsung ke formulir booking lapangan dan aula --}}
+                    <li><a href="{{ route('bookings.create') }}" class="transition hover:text-white">Booking Lapangan &amp; Aula</a></li>
                     {{-- Tautan menuju pendaftaran UMKM Wanita --}}
                     <li><a href="{{ route('home') }}#layanan" class="transition hover:text-white">Pendaftaran UMKM Wanita</a></li>
                     {{-- Tautan menuju etalase katalog produk UMKM --}}

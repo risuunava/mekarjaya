@@ -82,7 +82,7 @@
                     <span data-sidebar-badge data-sidebar-count="laporan-baru" class="shrink-0 border border-red-500/40 bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-200">{{ $newComplaintCount }}</span>
                 </a>
                 {{-- Menu halaman khusus tabel booking lapangan dan aula --}}
-                <a href="{{ route('admin.bookings') }}" title="Booking Lapangan &amp; Aula" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.bookings') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                <a href="{{ route('admin.bookings') }}" title="Booking Lapangan &amp; Aula" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.bookings*') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
                     {{-- Kelompok ikon dan nama menu booking fasilitas --}}
                     <span class="flex items-center gap-3 min-w-0">
                         {{-- Ikon Feather kalender jadwal yang selalu terlihat --}}
@@ -90,8 +90,10 @@
                         {{-- Nama menu persetujuan booking lapangan dan aula --}}
                         <span data-sidebar-text class="truncate">Booking Lapangan &amp; Aula</span>
                     </span>
-                    {{-- Penanda kotak jumlah booking menunggu yang disembunyikan saat sidebar dilipat --}}
-                    <span data-sidebar-badge data-sidebar-count="booking-menunggu" class="shrink-0 border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-200">3</span>
+                    {{-- Menghitung jumlah pengajuan booking berstatus menunggu secara langsung bila tabel tersedia --}}
+                    @php($pendingBookingCount = \Illuminate\Support\Facades\Schema::hasTable('bookings') ? \App\Models\Booking::where('status', 'menunggu')->count() : 0)
+                    {{-- Penanda kotak jumlah booking menunggu yang selalu akurat --}}
+                    <span data-sidebar-badge data-sidebar-count="booking-menunggu" class="shrink-0 border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-200">{{ $pendingBookingCount }}</span>
                 </a>
                 {{-- Menu pengelolaan konten dan gambar halaman desa, PKK, dan Posyandu --}}
                 <a href="{{ route('admin.pages.index') }}" title="Konten Desa, PKK &amp; Posyandu" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.pages.*') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">

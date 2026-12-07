@@ -3,6 +3,8 @@
 // Mendefinisikan namespace model aplikasi Laravel
 namespace App\Models;
 
+// Mengimpor kelas dasar Builder untuk mendefinisikan query scope anti-bentrok jadwal
+use Illuminate\Database\Eloquent\Builder;
 // Mengimpor kelas dasar Eloquent Model
 use Illuminate\Database\Eloquent\Model;
 // Mengimpor tipe relasi BelongsTo untuk menghubungkan booking dengan fasilitasnya
@@ -54,5 +56,18 @@ class Booking extends Model
     {
         // Mengembalikan relasi belongsTo menuju model Venue
         return $this->belongsTo(Venue::class);
+    }
+
+    // Scope kueri untuk mencari jadwal bentrok pada tempat yang sama (selain ID booking yang dikecualikan)
+    public function scopeOverlapping(Builder $query, int $venueId, mixed $mulai, mixed $selesai, ?int $ignoreId = null): Builder
+    {
+        // Menyaring tempat yang sama dan mengecek irisan waktu (mulai_lama < selesai_baru DAN selesai_lama > mulai_baru)
+        return $query->where('venue_id', $venueId)
+            // Jadwal berurutan tepat di jam yang sama (misal 12:00 selesai lalu 12:00 mulai) tetap diizinkan
+            ->where('mulai', '<', $selesai)
+            // Memastikan waktu selesai jadwal lama melewati waktu mulai jadwal baru
+            ->where('selesai', '>', $mulai)
+            // Mengecualikan baris booking sendiri saat admin mengecek persetujuan
+            ->when($ignoreId !== null, fn (Builder $builder) => $builder->where('id', '!=', $ignoreId));
     }
 }

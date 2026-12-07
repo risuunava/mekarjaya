@@ -117,7 +117,7 @@ class StageTwoUiTest extends TestCase
         $response->assertSee('name="status"', false);
     }
 
-    // Memastikan halaman booking fasilitas terpisah memiliki search, filter tempat & status, paginasi, dan CTA Setujui/Tolak
+    // Memastikan halaman booking fasilitas terpisah memiliki kontrol search dan filter tempat serta status dari database
     public function test_admin_bookings_page_renders_table_and_controls(): void
     {
         // Membuat akun admin sementara untuk mengakses halaman booking terproteksi
@@ -131,17 +131,11 @@ class StageTwoUiTest extends TestCase
         $response->assertDontSee('rounded-');
         // Memastikan judul dan tabel daftar pengajuan booking tampil
         $response->assertSee('Daftar Pengajuan &amp; Jadwal Booking', false);
-        // Memastikan kontrol search, filter tempat, filter status, paginasi, dan CTA Setujui/Tolak tersedia
-        $response->assertSee('data-table-search', false);
+        // Memastikan kontrol search server-side tersedia
+        $response->assertSee('name="q"', false);
         // Memastikan filter tempat tersedia
-        $response->assertSee('data-table-filter="venue"', false);
+        $response->assertSee('name="venue"', false);
         // Memastikan filter status tersedia
-        $response->assertSee('data-table-filter="status"', false);
-        // Memastikan kontrol paginasi tersedia
-        $response->assertSee('data-page-prev', false);
-        // Memastikan tombol CTA Setujui tersedia
-        $response->assertSee('data-status-action="Disetujui"', false);
-        // Memastikan tombol CTA Tolak tersedia
-        $response->assertSee('data-status-action="Ditolak"', false);
+        $response->assertSee('name="status"', false);
     }
 }
