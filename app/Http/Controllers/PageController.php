@@ -3,6 +3,8 @@
 // Mendefinisikan namespace controller agar autoload PSR-4 Laravel mengenali kelas ini
 namespace App\Http\Controllers;
 
+// Mengimpor model Booking untuk menampilkan statistik dan antrean booking nyata di dashboard
+use App\Models\Booking;
 // Mengimpor model Complaint untuk menampilkan statistik dan antrean laporan nyata di dashboard
 use App\Models\Complaint;
 // Mengimpor model Page untuk membaca konten dinamis halaman desa, PKK, dan Posyandu
@@ -85,10 +87,10 @@ class PageController extends Controller
                 'title' => 'Booking Lapangan & Aula',
                 // Penjelasan singkat cara pengajuan jadwal fasilitas umum
                 'description' => 'Ajukan penggunaan lapangan olahraga atau aula balai desa secara online dengan pengecekan jadwal anti-bentrok.',
-                // Tautan jangkar sementara sebelum form booking dibuat pada Tahap 6
-                'href' => '#layanan',
-                // Teks tombol kartu yang menjelaskan tahap pengembangan berikutnya
-                'cta' => 'Siap di Tahap 6',
+                // Mengarahkan warga langsung ke formulir booking fasilitas desa
+                'href' => route('bookings.create'),
+                // Teks tombol ajakan mengisi form booking
+                'cta' => 'Ajukan Booking',
             ],
             // Kartu layanan keempat untuk pendaftaran dan katalog UMKM Wanita
             [
@@ -302,8 +304,19 @@ class PageController extends Controller
         // Menghitung total seluruh pengaduan masuk di tabel complaints
         $totalComplaints = array_sum($complaintCounts);
 
-        // Mengambil daftar pengajuan booking dummy sementara hingga fitur booking aktif pada Tahap 6
-        $bookings = collect($this->dummyBookingsData());
+        // Memeriksa kesiapan tabel bookings agar dashboard tetap aman sebelum migrasi dijalankan
+        $hasBookingsTable = Schema::hasTable('bookings');
+        // Menghitung jumlah booking per status dari database
+        $bookingCounts = [
+            // Jumlah booking menunggu persetujuan
+            'menunggu' => $hasBookingsTable ? Booking::where('status', 'menunggu')->count() : 0,
+            // Jumlah booking yang sudah disetujui
+            'disetujui' => $hasBookingsTable ? Booking::where('status', 'disetujui')->count() : 0,
+            // Jumlah booking yang ditolak
+            'ditolak' => $hasBookingsTable ? Booking::where('status', 'ditolak')->count() : 0,
+        ];
+        // Menghitung total seluruh pengajuan booking di tabel bookings
+        $totalBookings = array_sum($bookingCounts);
 
         // Menghitung angka ringkasan utama untuk empat kartu di dashboard admin
         $summaryCards = [
@@ -328,8 +341,8 @@ class PageController extends Controller
                 'icon' => 'calendar',
                 // Judul kartu booking menunggu
                 'title' => 'Booking Menunggu',
-                // Menghitung jumlah booking berstatus Menunggu dari data dummy sementara
-                'value' => $bookings->where('status', 'Menunggu')->count(),
+                // Jumlah booking berstatus menunggu dari tabel bookings
+                'value' => $bookingCounts['menunggu'],
                 // Keterangan fasilitas desa
                 'subtitle' => 'Lapangan & Aula Desa',
                 // Tautan langsung ke halaman tabel booking
@@ -393,23 +406,26 @@ class PageController extends Controller
             }
         }
 
-        // Menambahkan satu pengajuan booking menunggu teratas sementara hingga Tahap 6
-        $firstPendingBooking = $bookings->firstWhere('status', 'Menunggu');
-        // Memastikan item booking menunggu tersedia sebelum ditambahkan ke antrean
-        if ($firstPendingBooking) {
-            // Memasukkan item prioritas pengajuan booking ke antrean
-            $priorityQueue[] = [
-                // Label jenis antrean booking
-                'type' => 'Booking Menunggu',
-                // Nama tempat dan keperluan acara pemohon pertama
-                'title' => $firstPendingBooking['venue'] . ' untuk ' . $firstPendingBooking['purpose'],
-                // Nama pemohon dan jadwal pengajuan
-                'meta' => $firstPendingBooking['applicant'] . ' (' . $firstPendingBooking['schedule'] . ')',
-                // Tautan menuju halaman khusus booking fasilitas
-                'href' => route('admin.bookings'),
-                // Teks tombol aksi pintas
-                'actionLabel' => 'Kelola Booking',
-            ];
+        // Menambahkan satu pengajuan booking menunggu teratas dari database bila ada
+        if ($hasBookingsTable) {
+            // Mengambil satu pengajuan booking terbaru berstatus menunggu
+            $firstPendingBooking = Booking::with('venue')->where('status', 'menunggu')->latest()->first();
+            // Memastikan item booking menunggu tersedia sebelum ditambahkan ke antrean
+            if ($firstPendingBooking) {
+                // Memasukkan item prioritas pengajuan booking ke antrean
+                $priorityQueue[] = [
+                    // Label jenis antrean booking
+                    'type' => 'Booking Menunggu',
+                    // Nama tempat dan keperluan acara pemohon pertama
+                    'title' => ($firstPendingBooking->venue?->nama ?? 'Fasilitas Desa') . ' untuk ' . Str::limit($firstPendingBooking->keperluan, 70),
+                    // Nama pemohon dan jadwal pengajuan
+                    'meta' => $firstPendingBooking->nama . ' (' . $firstPendingBooking->mulai?->translatedFormat('d M Y, H:i') . ')',
+                    // Tautan menuju halaman khusus booking fasilitas
+                    'href' => route('admin.bookings'),
+                    // Teks tombol aksi pintas
+                    'actionLabel' => 'Kelola Booking',
+                ];
+            }
         }
 
         // Ringkasan distribusi status per layanan untuk panel statistik dashboard utama
@@ -432,22 +448,22 @@ class PageController extends Controller
                     ['label' => 'Selesai', 'count' => $complaintCounts['selesai'], 'barClass' => 'bg-emerald-600'],
                 ],
             ],
-            // Kelompok statistik status booking lapangan dan aula (dummy hingga Tahap 6)
+            // Kelompok statistik status booking lapangan dan aula nyata dari database
             [
                 // Nama kelompok layanan booking
                 'group' => 'Booking Lapangan & Aula',
-                // Total seluruh pengajuan booking sementara
-                'total' => $bookings->count(),
+                // Total seluruh pengajuan booking di tabel bookings
+                'total' => $totalBookings,
                 // Tautan menuju halaman booking
                 'href' => route('admin.bookings'),
                 // Rincian jumlah tiap status booking
                 'items' => [
-                    // Jumlah booking berstatus Menunggu
-                    ['label' => 'Menunggu', 'count' => $bookings->where('status', 'Menunggu')->count(), 'barClass' => 'bg-amber-500'],
-                    // Jumlah booking berstatus Disetujui
-                    ['label' => 'Disetujui', 'count' => $bookings->where('status', 'Disetujui')->count(), 'barClass' => 'bg-emerald-600'],
-                    // Jumlah booking berstatus Ditolak
-                    ['label' => 'Ditolak', 'count' => $bookings->where('status', 'Ditolak')->count(), 'barClass' => 'bg-red-600'],
+                    // Jumlah booking berstatus menunggu
+                    ['label' => 'Menunggu', 'count' => $bookingCounts['menunggu'], 'barClass' => 'bg-amber-500'],
+                    // Jumlah booking berstatus disetujui
+                    ['label' => 'Disetujui', 'count' => $bookingCounts['disetujui'], 'barClass' => 'bg-emerald-600'],
+                    // Jumlah booking berstatus ditolak
+                    ['label' => 'Ditolak', 'count' => $bookingCounts['ditolak'], 'barClass' => 'bg-red-600'],
                 ],
             ],
         ];
@@ -491,8 +507,17 @@ class PageController extends Controller
             ['slug' => 'posyandu', 'label' => 'Posyandu', 'href' => route('pages.posyandu')],
         ];
 
-        // Mengirim data halaman aktif dan tab navigasi ke template pages.show
-        return view('pages.show', compact('page', 'pageTabs'));
+        // Mengambil daftar berita atau jadwal kegiatan per wilayah untuk halaman ini
+        $items = \App\Models\ContentItem::where('page_slug', $slug)
+            // Mengurutkan dari tanggal kegiatan terdekat atau terbaru
+            ->orderByDesc('tanggal_kegiatan')
+            // Mengurutkan berdasarkan ID terbaru jika tanggal sama atau kosong
+            ->orderByDesc('id')
+            // Mengeksekusi kueri ke database
+            ->get();
+
+        // Mengirim data halaman aktif, tab navigasi, dan daftar berita wilayah ke template pages.show
+        return view('pages.show', compact('page', 'pageTabs', 'items'));
     }
 
     // Menyediakan kumpulan data dummy laporan pengaduan warga agar konsisten antara dashboard dan halaman laporan

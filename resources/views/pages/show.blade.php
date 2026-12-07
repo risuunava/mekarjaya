@@ -72,6 +72,45 @@
                         {{-- Mengamankan HTML sekaligus menjaga pergantian baris paragraf dari input admin --}}
                         {!! nl2br(e($page->isi)) !!}
                     </div>
+
+                    {{-- Daftar berita atau jadwal kegiatan per wilayah (Blok / RT-RW / Dusun) jika tersedia --}}
+                    @if (isset($items) && $items->isNotEmpty())
+                        {{-- Bagian daftar berita wilayah --}}
+                        <div class="mt-10 border-t border-slate-200 pt-8">
+                            {{-- Judul bagian berita dan jadwal wilayah --}}
+                            <h2 class="text-lg font-semibold text-slate-950">Berita &amp; Jadwal Per Wilayah</h2>
+                            {{-- Daftar kartu berita per wilayah tanpa batas jumlah --}}
+                            <div class="mt-4 space-y-4">
+                                {{-- Perulangan setiap item berita wilayah --}}
+                                @foreach ($items as $item)
+                                    {{-- Kartu satu berita atau jadwal wilayah --}}
+                                    <article class="border border-slate-200 bg-slate-50 p-5">
+                                        {{-- Baris badge wilayah dan tanggal kegiatan --}}
+                                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                                            {{-- Badge keterangan Blok / RT-RW / Dusun --}}
+                                            <span class="bg-desa-crimson px-2.5 py-1 font-semibold text-white">{{ $item->wilayah }}</span>
+                                            {{-- Tanggal pelaksanaan jika diisi --}}
+                                            @if ($item->tanggal_kegiatan)
+                                                <span class="border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700">{{ $item->tanggal_kegiatan->translatedFormat('d M Y') }}</span>
+                                            @endif
+                                        </div>
+                                        {{-- Judul berita atau kegiatan --}}
+                                        <h3 class="mt-3 text-base font-semibold text-slate-950">{{ $item->judul }}</h3>
+                                        {{-- Gambar pendukung berita jika ada --}}
+                                        @if ($item->imageUrl())
+                                            <figure class="mt-3 border border-slate-200 bg-white">
+                                                <img src="{{ $item->imageUrl() }}" alt="{{ $item->judul }}" class="max-h-72 w-full object-cover">
+                                            </figure>
+                                        @endif
+                                        {{-- Isi lengkap berita atau keterangan kegiatan --}}
+                                        <div class="mt-2 text-sm leading-relaxed text-slate-700">
+                                            {!! nl2br(e($item->isi)) !!}
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </article>
 
                 {{-- Kolom samping berisi pintasan layanan warga dan informasi jam operasional balai desa --}}

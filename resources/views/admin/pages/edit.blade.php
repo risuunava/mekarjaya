@@ -127,4 +127,61 @@
             </button>
         </div>
     </form>
+
+    {{-- Bagian daftar berita atau jadwal per wilayah khusus halaman ini dengan CTA Hapus --}}
+    <section class="mt-8 border border-slate-200 bg-white p-6 sm:p-8">
+        {{-- Judul bagian daftar berita wilayah pada halaman edit --}}
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            {{-- Teks judul daftar berita --}}
+            <div>
+                <h2 class="text-base font-semibold text-slate-950">Berita &amp; Jadwal Per Wilayah ({{ $items->count() }})</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Daftar berita per Blok, RT/RW, atau Dusun untuk halaman ini. Gunakan tombol Hapus untuk menghapus konten.</p>
+            </div>
+        </div>
+
+        {{-- Menampilkan daftar berita atau pesan kosong jika belum ada --}}
+        @if ($items->isNotEmpty())
+            {{-- Daftar vertikal item berita --}}
+            <div class="mt-4 divide-y divide-slate-100">
+                {{-- Perulangan setiap berita wilayah --}}
+                @foreach ($items as $item)
+                    {{-- Baris satu berita wilayah dengan tombol hapus --}}
+                    <article class="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
+                        {{-- Kolom informasi berita --}}
+                        <div class="space-y-1">
+                            {{-- Baris badge wilayah dan tanggal kegiatan --}}
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                {{-- Badge keterangan Blok/RT-RW/Dusun --}}
+                                <span class="border border-desa-crimson/30 bg-red-50 px-2 py-0.5 font-semibold text-desa-crimson">{{ $item->wilayah }}</span>
+                                {{-- Tanggal kegiatan jika diisi --}}
+                                @if ($item->tanggal_kegiatan)
+                                    <span class="text-slate-500">{{ $item->tanggal_kegiatan->translatedFormat('d M Y') }}</span>
+                                @endif
+                            </div>
+                            {{-- Judul berita --}}
+                            <h3 class="text-sm font-semibold text-slate-950">{{ $item->judul }}</h3>
+                            {{-- Ringkasan isi berita --}}
+                            <p class="text-xs leading-relaxed text-slate-600">{{ \Illuminate\Support\Str::limit($item->isi, 180) }}</p>
+                        </div>
+
+                        {{-- Formulir CTA Hapus berita --}}
+                        <form method="POST" action="{{ route('admin.pages.items.destroy', $item) }}" onsubmit="return confirm('Hapus berita ini?');" class="shrink-0">
+                            {{-- Token keamanan CSRF --}}
+                            @csrf
+                            {{-- Spoofing metode DELETE --}}
+                            @method('DELETE')
+                            {{-- Tombol CTA Hapus kotak tajam --}}
+                            <button type="submit" class="inline-flex items-center gap-1.5 border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100">
+                                {{-- Teks tombol hapus --}}
+                                <span>Hapus</span>
+                            </button>
+                        </form>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            {{-- Pesan jika belum ada berita wilayah pada halaman ini --}}
+            <p class="mt-4 text-sm text-slate-500">Belum ada berita atau jadwal per wilayah untuk halaman ini.</p>
+        @endif
+    </section>
 @endsection
