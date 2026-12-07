@@ -122,8 +122,8 @@
                         <option value="posyandu" @selected(old('page_slug', 'posyandu') === 'posyandu')>Posyandu</option>
                         {{-- Opsi PKK --}}
                         <option value="pkk" @selected(old('page_slug') === 'pkk')>PKK</option>
-                        {{-- Opsi Profil Desa --}}
-                        <option value="desa" @selected(old('page_slug') === 'desa')>Profil Desa</option>
+                        {{-- Opsi Konten umum desa --}}
+                        <option value="desa" @selected(old('page_slug') === 'desa')>Konten</option>
                     </select>
                 </div>
 

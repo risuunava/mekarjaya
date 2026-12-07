@@ -148,48 +148,29 @@ class PageController extends Controller
             ],
         ];
 
-        // Daftar tiga kegiatan desa terbaru yang disesuaikan dengan foto sementara di public/images/berita-dummy
-        $activities = [
-            // Kegiatan pertama sesuai foto penyaluran insentif guru PAUD tanggal 1 Desember 2026
-            [
-                // Kategori kegiatan untuk label kartu
-                'category' => 'Pendidikan & Desa',
-                // Tanggal pelaksanaan sesuai stempel waktu pada foto kegiatan
-                'date' => '01 Desember 2026',
-                // Judul berita penyaluran insentif guru PAUD
-                'title' => 'Penyaluran Insentif Guru PAUD Desa Mekarjaya',
-                // Deskripsi singkat isi kegiatan sesuai dokumentasi foto
-                'excerpt' => 'Pemerintah Desa Mekarjaya menyerahkan insentif bagi para guru PAUD di kantor desa sebagai bentuk dukungan pendidikan usia dini.',
-                // Path foto di public/images/berita-dummy dengan encoding URL agar spasi aman di server
-                'image' => 'images/berita-dummy/' . rawurlencode('penerimaan insentif guru paud.jpeg'),
-            ],
-            // Kegiatan kedua sesuai foto peringatan 17 Agustus 2026 di Kecamatan Gantar
-            [
-                // Kategori kegiatan peringatan hari besar nasional
-                'category' => 'Kecamatan Gantar',
-                // Tanggal pelaksanaan kegiatan sesuai nama file foto
-                'date' => '17 Agustus 2026',
-                // Judul kegiatan perayaan kemerdekaan tingkat kecamatan
-                'title' => 'Peringatan HUT RI & Raih Juara 1 Tingkat Kecamatan Gantar',
-                // Deskripsi singkat dokumentasi kebersamaan perangkat desa dan warga
-                'excerpt' => 'Jajaran pemerintah Desa Mekarjaya bersama unsur kecamatan dan kader setempat merayakan HUT Kemerdekaan RI di Kecamatan Gantar.',
-                // Path foto kedua di public/images/berita-dummy dengan encoding URL aman
-                'image' => 'images/berita-dummy/' . rawurlencode('17 Agustus 2026, kecamatan gantar.jpeg'),
-            ],
-            // Kegiatan ketiga memakai foto kantor desa yang sudah tersedia di public/images
-            [
-                // Kategori kegiatan pemerintahan desa
-                'category' => 'Pemerintahan Desa',
-                // Tanggal pelaksanaan kegiatan musyawarah dummy
-                'date' => '28 November 2026',
-                // Judul berita kegiatan musyawarah desa
-                'title' => 'Musyawarah Rencana Kerja Pembangunan Desa Tahun 2027',
-                // Deskripsi singkat hasil musyawarah perencanaan desa
-                'excerpt' => 'Perwakilan RT/RW, tokoh masyarakat, dan pengurus PKK menyusun prioritas perbaikan saluran air dan fasilitas warga.',
-                // Path gambar kantor desa yang sudah tersedia di folder public/images
-                'image' => 'images/hero.jpeg',
-            ],
-        ];
+        // Mengambil daftar kegiatan atau berita terbaru langsung dari database (real data dari admin)
+        $activities = \App\Models\ContentItem::orderByDesc('tanggal_kegiatan')
+            // Mengurutkan dari berita yang paling baru ditambahkan
+            ->orderByDesc('id')
+            // Menampilkan maksimal 6 berita terbaru di beranda
+            ->take(6)
+            // Mengeksekusi kueri ke database
+            ->get()
+            // Memetakan setiap item berita ke struktur kartu beranda
+            ->map(fn (\App\Models\ContentItem $item) => [
+                // Menampilkan halaman induk dan keterangan wilayah sebagai kategori kartu
+                'category' => strtoupper($item->page_slug) . ' - ' . $item->wilayah,
+                // Menampilkan tanggal kegiatan jika ada atau tanggal dibuat
+                'date' => ($item->tanggal_kegiatan ?? $item->created_at)?->translatedFormat('d F Y') ?? '-',
+                // Judul berita atau kegiatan dari admin
+                'title' => $item->judul,
+                // Ringkasan isi berita dari admin
+                'excerpt' => \Illuminate\Support\Str::limit($item->isi, 130),
+                // URL gambar berita jika diunggah oleh admin
+                'image' => $item->imageUrl(),
+            ])
+            // Mengubah koleksi menjadi array standar untuk view
+            ->all();
 
         // Daftar tiga contoh produk UMKM Wanita untuk pratinjau katalog di halaman depan
         $products = [
@@ -495,12 +476,22 @@ class PageController extends Controller
     private function renderPublicPage(string $slug): View
     {
         // Mengambil data halaman dari tabel pages atau memunculkan 404 bila belum tersedia
-        $page = Page::where('slug', $slug)->firstOrFail();
+        // Mengambil data halaman dari database atau menyiapkan objek kosong agar tidak 404 bila konten utama dihapus admin
+        $page = Page::where('slug', $slug)->first() ?? new Page([
+            // Slug halaman aktif
+            'slug' => $slug,
+            // Judul bawaan sesuai slug halaman
+            'judul' => match ($slug) {
+                'pkk' => 'PKK Desa Mekarjaya',
+                'posyandu' => 'Posyandu & Jadwal Pelayanan Kesehatan Desa',
+                default => 'Profil & Informasi Desa Mekarjaya',
+            },
+            // Isi dikosongkan agar tidak menampilkan teks cadangan bila konten utama tidak ada
+            'isi' => '',
+        ]);
 
-        // Daftar tab navigasi cepat antar tiga halaman informasi publik sesuai PRD
+        // Daftar tab navigasi cepat antar halaman informasi PKK dan Posyandu
         $pageTabs = [
-            // Tab menuju halaman Profil Desa
-            ['slug' => 'desa', 'label' => 'Profil Desa', 'href' => route('pages.desa')],
             // Tab menuju halaman PKK
             ['slug' => 'pkk', 'label' => 'PKK Desa', 'href' => route('pages.pkk')],
             // Tab menuju halaman Posyandu

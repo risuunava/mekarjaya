@@ -194,13 +194,6 @@
                         <h3 class="mt-4 text-xl font-semibold text-slate-950">{{ $program['title'] }}</h3>
                         {{-- Ringkasan deskripsi kegiatan program --}}
                         <p class="mt-2.5 text-sm leading-relaxed text-slate-600">{{ $program['summary'] }}</p>
-                        {{-- Kotak penanda jadwal pelaksanaan rutin disertai ikon kalender Feather --}}
-                        <div class="mt-6 flex items-start gap-2.5 border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 sm:text-sm">
-                            {{-- Ikon Feather kalender jadwal --}}
-                            <x-icon name="calendar" class="mt-0.5 h-4 w-4 shrink-0 text-desa-crimson" />
-                            {{-- Menampilkan jadwal rutin kegiatan --}}
-                            <span>{{ $program['schedule'] }}</span>
-                        </div>
                         {{-- Tautan menuju halaman publik lengkap PKK atau Posyandu --}}
                         <div class="mt-5">
                             {{-- Link kotak menuju detail halaman informasi --}}

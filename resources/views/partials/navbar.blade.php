@@ -15,21 +15,19 @@
             </span>
         </a>
         {{-- Menu navigasi horizontal yang hanya tampil mulai ukuran layar desktop (lg) --}}
-        <nav class="hidden items-center gap-6 lg:flex" aria-label="Navigasi utama">
+        <nav class="hidden items-center gap-2 lg:flex" aria-label="Navigasi utama">
             {{-- Tautan menuju bagian awal beranda --}}
-            <a href="{{ route('home') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Beranda</a>
-            {{-- Tautan menuju halaman publik Profil & Informasi Desa --}}
-            <a href="{{ route('pages.desa') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Profil Desa</a>
+            <a href="{{ route('home') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('home') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">Beranda</a>
             {{-- Tautan menuju halaman publik Program PKK Desa --}}
-            <a href="{{ route('pages.pkk') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">PKK</a>
+            <a href="{{ route('pages.pkk') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('pages.pkk') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">PKK</a>
             {{-- Tautan menuju halaman publik Jadwal Posyandu --}}
-            <a href="{{ route('pages.posyandu') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Posyandu</a>
+            <a href="{{ route('pages.posyandu') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('pages.posyandu') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">Posyandu</a>
             {{-- Tautan menuju halaman formulir pengaduan masyarakat tanpa login --}}
-            <a href="{{ route('complaints.create') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Pengaduan</a>
-            {{-- Tautan menuju halaman formulir booking lapangan dan aula --}}
-            <a href="{{ route('bookings.create') }}" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">Booking</a>
+            <a href="{{ route('complaints.create') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('complaints.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">Pengaduan</a>
+            {{-- Tautan menuju halaman formulir booking tempat dan fasilitas desa --}}
+            <a href="{{ route('bookings.create') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('bookings.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">Booking</a>
             {{-- Tautan menuju etalase produk UMKM Wanita Desa Mekarjaya --}}
-            <a href="{{ route('home') }}#umkm" class="text-sm font-medium text-slate-700 transition hover:text-desa-crimson">UMKM</a>
+            <a href="{{ route('home') }}#umkm" class="px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-desa-crimson">UMKM</a>
         </nav>
         {{-- Kelompok tombol aksi cepat bersudut siku di sisi kanan navbar untuk layar desktop --}}
         <div class="hidden items-center gap-3 lg:flex">
@@ -78,17 +76,15 @@
         {{-- Daftar tautan menu vertikal tanpa sudut membulat untuk layar ponsel --}}
         <div class="flex flex-col space-y-1">
             {{-- Tautan beranda versi ponsel --}}
-            <a href="{{ route('home') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Beranda</a>
-            {{-- Tautan halaman profil desa versi ponsel --}}
-            <a href="{{ route('pages.desa') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Profil Desa</a>
+            <a href="{{ route('home') }}" class="px-3 py-2.5 text-sm font-medium {{ request()->routeIs('home') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-800 hover:bg-slate-100' }}">Beranda</a>
             {{-- Tautan halaman PKK desa versi ponsel --}}
-            <a href="{{ route('pages.pkk') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">PKK</a>
+            <a href="{{ route('pages.pkk') }}" class="px-3 py-2.5 text-sm font-medium {{ request()->routeIs('pages.pkk') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-800 hover:bg-slate-100' }}">PKK</a>
             {{-- Tautan halaman Posyandu versi ponsel --}}
-            <a href="{{ route('pages.posyandu') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Posyandu</a>
+            <a href="{{ route('pages.posyandu') }}" class="px-3 py-2.5 text-sm font-medium {{ request()->routeIs('pages.posyandu') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-800 hover:bg-slate-100' }}">Posyandu</a>
             {{-- Tautan menuju halaman form pengaduan masyarakat versi ponsel --}}
-            <a href="{{ route('complaints.create') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Pengaduan Warga</a>
-            {{-- Tautan menuju halaman booking lapangan dan aula versi ponsel --}}
-            <a href="{{ route('bookings.create') }}" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Booking Lapangan &amp; Aula</a>
+            <a href="{{ route('complaints.create') }}" class="px-3 py-2.5 text-sm font-medium {{ request()->routeIs('complaints.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-800 hover:bg-slate-100' }}">Pengaduan Warga</a>
+            {{-- Tautan menuju halaman booking tempat dan fasilitas versi ponsel --}}
+            <a href="{{ route('bookings.create') }}" class="px-3 py-2.5 text-sm font-medium {{ request()->routeIs('bookings.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-800 hover:bg-slate-100' }}">Booking Tempat &amp; Fasilitas</a>
             {{-- Tautan layanan warga tanpa login versi ponsel --}}
             <a href="{{ route('home') }}#layanan" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Layanan Warga</a>
             {{-- Tautan katalog produk UMKM versi ponsel --}}

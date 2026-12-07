@@ -104,8 +104,10 @@
                         {{-- Nama menu pengelolaan konten informasi desa --}}
                         <span data-sidebar-text class="truncate">Konten Desa &amp; PKK</span>
                     </span>
-                    {{-- Penanda kotak jumlah halaman informasi yang dikelola --}}
-                    <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-200">3</span>
+                    {{-- Menghitung jumlah halaman dan berita wilayah aktif di database --}}
+                    @php($contentCount = \App\Models\Page::count() + \App\Models\ContentItem::count())
+                    {{-- Penanda kotak jumlah halaman dan berita informasi yang dikelola --}}
+                    <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-200">{{ $contentCount }}</span>
                 </a>
                 {{-- Item menu pratinjau untuk verifikasi UMKM dan produk pada Tahap 7 --}}
                 <a href="{{ route('admin.dashboard') }}#ringkasan-status" title="UMKM &amp; Produk (Tahap 7)" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white">
