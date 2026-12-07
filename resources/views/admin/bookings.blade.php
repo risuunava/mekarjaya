@@ -332,4 +332,82 @@
             @endif
         </div>
     </section>
+
+    {{-- Bagian kelola daftar tempat atau fasilitas yang dapat dibooking warga --}}
+    <section class="mt-8 grid gap-6 lg:grid-cols-12">
+        {{-- Formulir tambah tempat booking baru --}}
+        <div class="border border-slate-200 border-t-2 border-t-desa-crimson bg-white p-6 lg:col-span-5">
+            {{-- Judul formulir tambah tempat --}}
+            <h2 class="text-base font-semibold text-slate-950">Tambah Tempat Booking</h2>
+            {{-- Keterangan singkat untuk admin --}}
+            <p class="mt-1 text-xs text-slate-500">Tambahkan tempat atau fasilitas desa baru selain Lapangan dan Aula agar langsung muncul di pilihan booking warga.</p>
+
+            {{-- Formulir pengiriman tempat baru --}}
+            <form method="POST" action="{{ route('admin.bookings.venues.store') }}" class="mt-4 space-y-4">
+                {{-- Token keamanan CSRF --}}
+                @csrf
+
+                {{-- Input nama tempat baru --}}
+                <div>
+                    {{-- Label input nama tempat --}}
+                    <label for="venue_nama" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">Nama Tempat / Fasilitas</label>
+                    {{-- Kolom teks nama tempat --}}
+                    <input id="venue_nama" name="nama" type="text" value="{{ old('nama') }}" required maxlength="100" placeholder="Contoh: Gedung Serbaguna atau GOR Desa" class="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-desa-crimson focus:outline-none">
+                </div>
+
+                {{-- Input deskripsi atau kapasitas tempat --}}
+                <div>
+                    {{-- Label input deskripsi tempat --}}
+                    <label for="venue_deskripsi" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">Keterangan / Kapasitas (Opsional)</label>
+                    {{-- Kolom teks deskripsi tempat --}}
+                    <input id="venue_deskripsi" name="deskripsi" type="text" value="{{ old('deskripsi') }}" maxlength="255" placeholder="Contoh: Kapasitas 150 orang, tersedia kursi dan sound system" class="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-desa-crimson focus:outline-none">
+                </div>
+
+                {{-- Tombol simpan tempat baru --}}
+                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 bg-desa-crimson px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-desa-crimson-dark">
+                    {{-- Ikon Feather tambah --}}
+                    <x-icon name="plus" class="h-4 w-4" />
+                    {{-- Teks tombol tambah tempat --}}
+                    <span>Tambah Tempat</span>
+                </button>
+            </form>
+        </div>
+
+        {{-- Daftar tempat yang sudah tersedia untuk booking --}}
+        <div class="border border-slate-200 bg-white p-6 lg:col-span-7">
+            {{-- Judul daftar tempat booking --}}
+            <h2 class="text-base font-semibold text-slate-950">Daftar Tempat Tersedia ({{ $venues->count() }})</h2>
+            {{-- Daftar vertikal tempat booking --}}
+            <div class="mt-4 divide-y divide-slate-100">
+                {{-- Perulangan setiap tempat --}}
+                @foreach ($venues as $venue)
+                    {{-- Baris satu tempat booking --}}
+                    <div class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        {{-- Informasi nama dan deskripsi tempat --}}
+                        <div>
+                            {{-- Nama tempat --}}
+                            <p class="text-sm font-semibold text-slate-950">{{ $venue->nama }}</p>
+                            {{-- Deskripsi tempat jika ada --}}
+                            @if ($venue->deskripsi)
+                                <p class="mt-0.5 text-xs text-slate-500">{{ $venue->deskripsi }}</p>
+                            @endif
+                        </div>
+
+                        {{-- Tombol hapus tempat --}}
+                        <form method="POST" action="{{ route('admin.bookings.venues.destroy', $venue) }}" onsubmit="return confirm('Hapus tempat ini?');" class="shrink-0">
+                            {{-- Token keamanan CSRF --}}
+                            @csrf
+                            {{-- Spoofing metode DELETE --}}
+                            @method('DELETE')
+                            {{-- Tombol hapus kotak tajam --}}
+                            <button type="submit" class="inline-flex items-center gap-1.5 border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 transition hover:bg-rose-100">
+                                {{-- Teks tombol hapus --}}
+                                <span>Hapus</span>
+                            </button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
 @endsection

@@ -89,6 +89,10 @@ Route::middleware('auth')
         Route::patch('/booking/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.status');
         // Rute pembangkit signed URL berdurasi singkat untuk melihat foto KTP pemohon booking
         Route::get('/booking/{booking}/ktp', [AdminBookingController::class, 'showKtp'])->name('bookings.ktp');
+        // Rute penambahan tempat atau fasilitas booking baru oleh admin
+        Route::post('/booking/venue', [AdminBookingController::class, 'storeVenue'])->name('bookings.venues.store');
+        // Rute penghapusan tempat booking yang belum memiliki riwayat pengajuan
+        Route::delete('/booking/venue/{venue}', [AdminBookingController::class, 'destroyVenue'])->name('bookings.venues.destroy');
         // Rute daftar konten halaman desa, PKK, dan Posyandu yang dapat diedit admin
         Route::get('/konten', [PageContentController::class, 'index'])->name('pages.index');
         // Rute formulir edit konten dan gambar untuk satu halaman berdasarkan slug

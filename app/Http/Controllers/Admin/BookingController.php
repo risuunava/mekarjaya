@@ -154,4 +154,69 @@ class BookingController extends Controller
         // Mengalihkan admin ke signed URL sementara berdurasi 5 menit
         return redirect()->away($signedUrl);
     }
+
+    // Menambahkan tempat atau fasilitas baru yang dapat dibooking warga
+    public function storeVenue(Request $request): RedirectResponse
+    {
+        // Memvalidasi nama tempat dan deskripsi opsional
+        $validated = $request->validate(
+            [
+                // Nama tempat wajib diisi maksimal 100 karakter
+                'nama' => ['required', 'string', 'max:100'],
+                // Deskripsi tempat bersifat opsional
+                'deskripsi' => ['nullable', 'string', 'max:255'],
+            ],
+            [
+                // Pesan jika nama tempat dikosongkan
+                'nama.required' => 'Nama tempat atau fasilitas wajib diisi.',
+            ]
+        );
+
+        // Membentuk slug unik dari nama tempat
+        $baseSlug = \Illuminate\Support\Str::slug($validated['nama']);
+        // Memastikan slug tidak kosong
+        $slug = $baseSlug !== '' ? $baseSlug : 'tempat-' . time();
+        // Menambahkan akhiran angka jika slug sudah terpakai
+        if (Venue::where('slug', $slug)->exists()) {
+            // Menggabungkan slug dengan timestamp singkat agar unik
+            $slug = $slug . '-' . time();
+        }
+
+        // Menyimpan tempat baru ke tabel venues
+        $venue = Venue::create([
+            // Slug unik tempat
+            'slug' => $slug,
+            // Nama tempat baru
+            'nama' => $validated['nama'],
+            // Deskripsi atau kapasitas tempat
+            'deskripsi' => $validated['deskripsi'] ?? null,
+        ]);
+
+        // Mengarahkan kembali ke halaman admin booking dengan notifikasi sukses
+        return redirect()
+            ->route('admin.bookings')
+            ->with('status', "Tempat \"{$venue->nama}\" berhasil ditambahkan dan siap dibooking warga.");
+    }
+
+    // Menghapus tempat booking jika belum memiliki riwayat pengajuan
+    public function destroyVenue(Venue $venue): RedirectResponse
+    {
+        // Menolak penghapusan jika tempat masih memiliki data booking terkait
+        if ($venue->bookings()->exists()) {
+            // Mengembalikan admin dengan pesan peringatan agar data booking tidak yatim
+            return back()->withErrors([
+                'venue' => "Tempat \"{$venue->nama}\" tidak dapat dihapus karena sudah memiliki data booking.",
+            ]);
+        }
+
+        // Menyimpan nama tempat untuk pesan notifikasi
+        $nama = $venue->nama;
+        // Menghapus baris tempat dari database
+        $venue->delete();
+
+        // Mengarahkan kembali ke halaman admin booking dengan notifikasi sukses
+        return redirect()
+            ->route('admin.bookings')
+            ->with('status', "Tempat \"{$nama}\" berhasil dihapus.");
+    }
 }

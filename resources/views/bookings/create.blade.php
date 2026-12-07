@@ -17,7 +17,7 @@
                 {{-- Pemisah hierarki rute --}}
                 <span>/</span>
                 {{-- Nama halaman aktif --}}
-                <span class="font-medium text-slate-200">Booking Lapangan &amp; Aula</span>
+                <span class="font-medium text-slate-200">Booking Tempat &amp; Fasilitas</span>
             </nav>
             {{-- Blok judul halaman booking dengan garis tepi merah tua --}}
             <div class="mt-5 max-w-2xl border-l-4 border-desa-crimson pl-5">
