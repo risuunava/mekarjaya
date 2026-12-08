@@ -4,8 +4,16 @@ Prototipe aplikasi web resmi Desa Mekarjaya berbasis **Laravel**, **Blade + Tail
 
 ## Fitur Utama (Sesuai PRD)
 
-- **Warga (tanpa login):** melihat profil desa, PKK, dan Posyandu; mengirim pengaduan; mengajukan booking lapangan/aula; mendaftarkan UMKM; melihat katalog UMKM, memberi rating 1–5, dan memesan via `wa.me`.
-- **Admin (login email & password):** mengelola konten informasi desa/PKK/Posyandu, memperbarui status pengaduan, menyetujui/menolak booking (dengan pengecekan anti-bentrok) dan pendaftaran UMKM, mengelola produk, serta menghapus rating spam.
+- **Warga (tanpa login):**
+  - Melihat informasi & jadwal kegiatan per wilayah (Blok / RT-RW / Dusun) pada halaman PKK (`/pkk`), Posyandu (`/posyandu`), dan Desa (`/desa`).
+  - Mengirim pengaduan masyarakat (`/pengaduan`) lengkap dengan upload KTP ke bucket privat serta mengecek status laporan berdasarkan nomor referensi `#id`.
+  - Mengajukan booking tempat/fasilitas desa (`/booking`) beserta melihat daftar jadwal dan status booking mendatang.
+  - Mendaftarkan UMKM Wanita (`/umkm/daftar`), melihat katalog produk UMKM yang disetujui (`/umkm`), memberi rating 1-5 & ulasan, serta memesan langsung via WhatsApp (`wa.me`).
+- **Admin (login email & password):**
+  - Mengelola konten halaman serta menambah/menghapus berita dan jadwal per wilayah (`/admin/konten`).
+  - Memperbarui status pengaduan warga (`baru`, `diproses`, `selesai`) dan melihat KTP via signed URL berdurasi 5 menit (`/admin/laporan`).
+  - Menyetujui/menolak booking dengan pengecekan anti-bentrok jadwal serta menambah/menghapus tempat booking (`/admin/booking`).
+  - Memverifikasi pendaftaran UMKM (`menunggu`, `disetujui`, `ditolak`), membuka KTP via signed URL, serta menambah/menghapus produk UMKM (`/admin/umkm`).
 
 ## Persyaratan Lokal
 
