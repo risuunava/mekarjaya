@@ -43,14 +43,12 @@ class StageTwoUiTest extends TestCase
         $response->assertSee('Layanan Desa yang Mudah Diakses');
         // Memastikan section informasi PKK dan jadwal Posyandu tampil
         $response->assertSee('Informasi PKK');
-        // Memastikan section berita kegiatan terbaru desa beserta foto dummy-nya tampil
+        // Memastikan section berita kegiatan terbaru desa tampil
         $response->assertSee('Kegiatan Terbaru Desa Mekarjaya');
-        // Memastikan foto berita insentif guru PAUD tampil di kartu kegiatan
-        $response->assertSee('penerimaan%20insentif%20guru%20paud.jpeg');
-        // Memastikan foto berita 17 Agustus Kecamatan Gantar tampil di kartu kegiatan
-        $response->assertSee('17%20Agustus%202026%2C%20kecamatan%20gantar.jpeg');
-        // Memastikan cuplikan katalog UMKM Wanita dan tombol WhatsApp tampil
-        $response->assertSee('Pesan via WhatsApp');
+        // Memastikan section katalog UMKM Wanita tampil
+        $response->assertSee('Produk UMKM Wanita Desa Mekarjaya');
+        // Memastikan tautan pendaftaran UMKM tampil di beranda
+        $response->assertSee('Daftar UMKM');
     }
 
     // Memastikan halaman login admin tampil tajam tanpa border-radius sebagai pratinjau antarmuka

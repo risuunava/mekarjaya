@@ -40,4 +40,23 @@ class Product extends Model
         // Mengembalikan relasi hasMany menuju model Rating berdasarkan product_id
         return $this->hasMany(Rating::class);
     }
+
+    // Mengembalikan URL foto produk yang siap ditampilkan pada elemen <img>
+    public function imageUrl(): ?string
+    {
+        // Mengembalikan null jika produk belum memiliki foto
+        if (! is_string($this->foto_path) || $this->foto_path === '') {
+            // Tidak ada gambar yang ditampilkan
+            return null;
+        }
+
+        // Mengembalikan langsung jika sudah berbentuk URL penuh
+        if (str_starts_with($this->foto_path, 'http://') || str_starts_with($this->foto_path, 'https://')) {
+            // Memakai URL publik eksternal secara langsung
+            return $this->foto_path;
+        }
+
+        // Mengubah path lokal menjadi URL aplikasi lengkap
+        return asset($this->foto_path);
+    }
 }

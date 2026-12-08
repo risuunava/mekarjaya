@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 // Mengimpor controller pengelola konten halaman desa, PKK, dan Posyandu di panel admin
 use App\Http\Controllers\Admin\PageContentController;
+// Mengimpor controller pengelola verifikasi UMKM dan produk pada panel admin
+use App\Http\Controllers\Admin\UmkmController as AdminUmkmController;
 // Mengimpor AuthController untuk menangani tampilan dan proses login serta logout admin
 use App\Http\Controllers\AuthController;
 // Mengimpor controller publik booking lapangan dan aula tanpa login warga
@@ -14,6 +16,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ComplaintController;
 // Mengimpor PageController yang melayani halaman publik dan panel admin
 use App\Http\Controllers\PageController;
+// Mengimpor controller publik katalog, pendaftaran UMKM Wanita, dan rating produk
+use App\Http\Controllers\UmkmController;
 // Mengimpor facade Route untuk mendaftarkan rute halaman web Laravel
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +40,29 @@ Route::post('/pengaduan', [ComplaintController::class, 'store'])->name('complain
 Route::get('/booking', [BookingController::class, 'create'])->name('bookings.create');
 // Rute pengiriman booking dengan validasi, cek bentrok jadwal, pembatasan spam, dan upload KTP privat
 Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
+
+// Rute katalog publik produk UMKM Wanita yang sudah disetujui admin
+Route::get('/umkm', [UmkmController::class, 'index'])->name('umkm.index');
+// Rute formulir pendaftaran UMKM Wanita tanpa login warga
+Route::get('/umkm/daftar', [UmkmController::class, 'create'])->name('umkm.create');
+// Rute pengiriman pendaftaran UMKM Wanita dengan upload KTP privat
+Route::post('/umkm/daftar', [UmkmController::class, 'store'])->name('umkm.store');
+// Rute pengiriman rating bintang 1-5 dan komentar pembeli untuk produk UMKM
+Route::post('/umkm/produk/{product}/rating', [UmkmController::class, 'storeRating'])->name('umkm.ratings.store');
+// Rute verifikasi kode akses NIK 16 digit untuk masuk ke halaman kelola UMKM mandiri
+Route::post('/umkm/akses', [UmkmController::class, 'accessWithNik'])->name('umkm.access');
+// Rute halaman kelola profil dan produk mandiri bagi pemilik UMKM
+Route::get('/umkm/kelola', [UmkmController::class, 'manage'])->name('umkm.manage');
+// Rute pembaruan profil usaha oleh pemilik UMKM
+Route::put('/umkm/kelola/profil', [UmkmController::class, 'updateProfile'])->name('umkm.manage.profile');
+// Rute penambahan produk baru oleh pemilik UMKM
+Route::post('/umkm/kelola/produk', [UmkmController::class, 'storeOwnerProduct'])->name('umkm.manage.products.store');
+// Rute pembaruan nama, harga, deskripsi, atau foto produk oleh pemilik UMKM
+Route::put('/umkm/kelola/produk/{product}', [UmkmController::class, 'updateOwnerProduct'])->name('umkm.manage.products.update');
+// Rute penghapusan produk oleh pemilik UMKM
+Route::delete('/umkm/kelola/produk/{product}', [UmkmController::class, 'destroyOwnerProduct'])->name('umkm.manage.products.destroy');
+// Rute keluar dari sesi akses NIK pemilik UMKM
+Route::post('/umkm/kelola/keluar', [UmkmController::class, 'logoutOwner'])->name('umkm.manage.logout');
 
 // Rute penyajian gambar publik cadangan dari disk lokal apabila Supabase Storage belum dikonfigurasi
 Route::get('/media/{path}', [PageController::class, 'servePublicMedia'])
@@ -105,4 +132,16 @@ Route::middleware('auth')
         Route::post('/konten/item', [PageContentController::class, 'storeItem'])->name('pages.items.store');
         // Rute penghapusan satu item berita atau kegiatan
         Route::delete('/konten/item/{item}', [PageContentController::class, 'destroyItem'])->name('pages.items.destroy');
+        // Rute daftar pendaftaran UMKM Wanita di panel admin
+        Route::get('/umkm', [AdminUmkmController::class, 'index'])->name('umkm.index');
+        // Rute persetujuan atau penolakan UMKM Wanita oleh admin
+        Route::patch('/umkm/{umkm}/status', [AdminUmkmController::class, 'updateStatus'])->name('umkm.status');
+        // Rute pembangkit signed URL berdurasi 5 menit untuk melihat foto KTP pendaftar UMKM
+        Route::get('/umkm/{umkm}/ktp', [AdminUmkmController::class, 'showKtp'])->name('umkm.ktp');
+        // Rute halaman kelola produk milik satu UMKM tertentu
+        Route::get('/umkm/{umkm}/produk', [AdminUmkmController::class, 'products'])->name('umkm.products');
+        // Rute penambahan produk baru untuk UMKM tertentu
+        Route::post('/umkm/{umkm}/produk', [AdminUmkmController::class, 'storeProduct'])->name('umkm.products.store');
+        // Rute penghapusan produk UMKM beserta foto publiknya
+        Route::delete('/umkm/{umkm}/produk/{product}', [AdminUmkmController::class, 'destroyProduct'])->name('umkm.products.destroy');
     });

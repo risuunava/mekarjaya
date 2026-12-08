@@ -148,78 +148,67 @@ class PageController extends Controller
             ],
         ];
 
-        // Mengambil daftar kegiatan atau berita terbaru langsung dari database (real data dari admin)
-        $activities = \App\Models\ContentItem::orderByDesc('tanggal_kegiatan')
-            // Mengurutkan dari berita yang paling baru ditambahkan
-            ->orderByDesc('id')
-            // Menampilkan maksimal 6 berita terbaru di beranda
-            ->take(6)
-            // Mengeksekusi kueri ke database
-            ->get()
-            // Memetakan setiap item berita ke struktur kartu beranda
-            ->map(fn (\App\Models\ContentItem $item) => [
-                // Menampilkan halaman induk dan keterangan wilayah sebagai kategori kartu
-                'category' => strtoupper($item->page_slug) . ' - ' . $item->wilayah,
-                // Menampilkan tanggal kegiatan jika ada atau tanggal dibuat
-                'date' => ($item->tanggal_kegiatan ?? $item->created_at)?->translatedFormat('d F Y') ?? '-',
-                // Judul berita atau kegiatan dari admin
-                'title' => $item->judul,
-                // Ringkasan isi berita dari admin
-                'excerpt' => \Illuminate\Support\Str::limit($item->isi, 130),
-                // URL gambar berita jika diunggah oleh admin
-                'image' => $item->imageUrl(),
-            ])
-            // Mengubah koleksi menjadi array standar untuk view
-            ->all();
+        // Mengambil daftar kegiatan atau berita terbaru langsung dari database jika tabel tersedia
+        $activities = Schema::hasTable('content_items')
+            ? \App\Models\ContentItem::orderByDesc('tanggal_kegiatan')
+                // Mengurutkan dari berita yang paling baru ditambahkan
+                ->orderByDesc('id')
+                // Menampilkan maksimal 6 berita terbaru di beranda
+                ->take(6)
+                // Mengeksekusi kueri ke database
+                ->get()
+                // Memetakan setiap item berita ke struktur kartu beranda
+                ->map(fn (\App\Models\ContentItem $item) => [
+                    // Menampilkan halaman induk dan keterangan wilayah sebagai kategori kartu
+                    'category' => strtoupper($item->page_slug) . ' - ' . $item->wilayah,
+                    // Menampilkan tanggal kegiatan jika ada atau tanggal dibuat
+                    'date' => ($item->tanggal_kegiatan ?? $item->created_at)?->translatedFormat('d F Y') ?? '-',
+                    // Judul berita atau kegiatan dari admin
+                    'title' => $item->judul,
+                    // Ringkasan isi berita dari admin
+                    'excerpt' => \Illuminate\Support\Str::limit($item->isi, 130),
+                    // URL gambar berita jika diunggah oleh admin
+                    'image' => $item->imageUrl(),
+                ])
+                // Mengubah koleksi menjadi array standar untuk view
+                ->all()
+            : [];
 
-        // Daftar tiga contoh produk UMKM Wanita untuk pratinjau katalog di halaman depan
-        $products = [
-            // Produk dummy pertama berupa makanan ringan olahan warga
-            [
-                // Nama produk UMKM yang tampil di kartu dan pesan WhatsApp
-                'name' => 'Keripik Singkong Balado Renyah',
-                // Nama usaha pemilik produk
-                'umkm' => 'Dapur Ibu Sari',
-                // Harga jual produk dalam format Rupiah
-                'price' => 'Rp15.000',
-                // Nilai rating rata-rata dummy skala 1 sampai 5
-                'rating' => '4.9',
-                // Jumlah ulasan dummy produk
-                'reviews' => 24,
-                // Nomor WhatsApp tujuan pemesanan dummy sesuai aturan prototipe PRD
-                'wa' => '6281200000001',
-            ],
-            // Produk dummy kedua berupa sambal kemasan rumahan
-            [
-                // Nama produk UMKM kedua
-                'name' => 'Sambal Terasi Rumahan Botol 200g',
-                // Nama usaha pemilik produk kedua
-                'umkm' => 'Warung Mbak Yanti',
-                // Harga produk kedua
-                'price' => 'Rp22.000',
-                // Nilai rating rata-rata dummy
-                'rating' => '4.8',
-                // Jumlah ulasan dummy
-                'reviews' => 17,
-                // Nomor WhatsApp dummy untuk tautan pesan produk
-                'wa' => '6281200000002',
-            ],
-            // Produk dummy ketiga berupa kerajinan anyaman atau batik lokal
-            [
-                // Nama produk UMKM ketiga
-                'name' => 'Tas Anyaman Pandan Motif Mekar',
-                // Nama usaha pemilik produk ketiga
-                'umkm' => 'Karya Perempuan Mekar',
-                // Harga produk ketiga
-                'price' => 'Rp65.000',
-                // Nilai rating rata-rata dummy
-                'rating' => '5.0',
-                // Jumlah ulasan dummy
-                'reviews' => 11,
-                // Nomor WhatsApp dummy untuk tautan pesan produk
-                'wa' => '6281200000003',
-            ],
-        ];
+        // Mengambil produk UMKM terbaru dari usaha yang sudah disetujui admin jika tabel tersedia
+        $products = Schema::hasTable('products') && Schema::hasTable('umkms')
+            ? \App\Models\Product::with('umkm')
+                // Memastikan hanya produk dari UMKM berstatus disetujui yang tampil
+                ->whereHas('umkm', fn ($query) => $query->where('status', 'disetujui'))
+                // Menghitung rata-rata nilai rating produk
+                ->withAvg('ratings', 'nilai')
+                // Menghitung jumlah ulasan per produk
+                ->withCount('ratings')
+                // Mengurutkan dari produk terbaru
+                ->latest()
+                // Membatasi 3 produk unggulan di beranda
+                ->take(3)
+                // Mengeksekusi kueri ke database
+                ->get()
+                // Memetakan setiap produk ke format kartu etalase beranda
+                ->map(fn (\App\Models\Product $product) => [
+                    // Nama produk UMKM
+                    'name' => $product->nama,
+                    // Nama usaha pemilik produk
+                    'umkm' => $product->umkm?->nama_usaha ?? 'UMKM Desa',
+                    // Harga produk dalam format Rupiah
+                    'price' => 'Rp' . number_format((int) $product->harga, 0, ',', '.'),
+                    // Nilai rata-rata rating atau tanda baru jika belum dirating
+                    'rating' => $product->ratings_avg_nilai ? number_format((float) $product->ratings_avg_nilai, 1) : 'Baru',
+                    // Jumlah ulasan pembeli
+                    'reviews' => $product->ratings_count,
+                    // URL foto produk jika diunggah admin
+                    'image' => $product->imageUrl(),
+                    // Tautan WhatsApp siap klik dengan teks pesanan otomatis
+                    'wa_url' => $product->umkm?->whatsappOrderUrl($product->nama) ?? route('umkm.index'),
+                ])
+                // Mengubah koleksi menjadi array standar untuk view beranda
+                ->all()
+            : [];
 
         // Mengirim seluruh data ke view beranda agar dirender rapi dengan Blade
         return view('home', compact('stats', 'services', 'communityPrograms', 'activities', 'products'));
@@ -346,20 +335,20 @@ class PageController extends Controller
                 // Teks tautan kartu menuju pengelolaan konten
                 'cta' => 'Kelola Konten Halaman',
             ],
-            // Kartu ringkasan jumlah produk UMKM tayang dummy
+            // Kartu ringkasan jumlah produk UMKM tayang nyata dari database
             [
                 // Nama ikon Feather kartu produk UMKM
                 'icon' => 'shopping-bag',
                 // Judul kartu produk tayang
                 'title' => 'Produk UMKM Tayang',
-                // Angka contoh produk aktif di katalog
-                'value' => 18,
-                // Keterangan jumlah pemilik UMKM aktif
-                'subtitle' => 'Dari 12 UMKM aktif',
-                // Tautan ke cuplikan katalog UMKM di beranda publik
-                'href' => route('home') . '#umkm',
+                // Jumlah produk dari UMKM di database
+                'value' => Schema::hasTable('products') ? \App\Models\Product::count() : 0,
+                // Keterangan jumlah pemilik UMKM aktif yang sudah disetujui
+                'subtitle' => 'Dari ' . (Schema::hasTable('umkms') ? \App\Models\Umkm::where('status', 'disetujui')->count() : 0) . ' UMKM disetujui',
+                // Tautan ke halaman manajemen UMKM di panel admin
+                'href' => route('admin.umkm.index'),
                 // Teks tautan kartu
-                'cta' => 'Lihat Katalog Publik',
+                'cta' => 'Kelola UMKM & Produk',
             ],
         ];
 

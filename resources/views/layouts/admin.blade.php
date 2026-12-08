@@ -109,17 +109,19 @@
                     {{-- Penanda kotak jumlah halaman dan berita informasi yang dikelola --}}
                     <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-200">{{ $contentCount }}</span>
                 </a>
-                {{-- Item menu pratinjau untuk verifikasi UMKM dan produk pada Tahap 7 --}}
-                <a href="{{ route('admin.dashboard') }}#ringkasan-status" title="UMKM &amp; Produk (Tahap 7)" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white">
+                {{-- Menu verifikasi pendaftaran UMKM Wanita dan kelola katalog produk --}}
+                <a href="{{ route('admin.umkm.index') }}" title="UMKM &amp; Produk" data-sidebar-link class="flex items-center justify-between gap-2 px-3.5 py-2.5 transition {{ request()->routeIs('admin.umkm.*') ? 'bg-desa-crimson font-semibold text-white' : 'font-medium text-slate-300 hover:bg-slate-900 hover:text-white' }}">
                     {{-- Kelompok ikon dan nama menu UMKM --}}
                     <span class="flex items-center gap-3 min-w-0">
                         {{-- Ikon Feather tas belanja UMKM yang selalu terlihat --}}
-                        <x-icon name="shopping-bag" class="h-4 w-4 shrink-0 text-slate-400" />
+                        <x-icon name="shopping-bag" class="h-4 w-4 shrink-0" />
                         {{-- Nama menu pengelolaan UMKM Wanita --}}
                         <span data-sidebar-text class="truncate">UMKM &amp; Produk</span>
                     </span>
-                    {{-- Penanda kotak tahap penyelesaian yang disembunyikan saat sidebar dilipat --}}
-                    <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">Tahap 7</span>
+                    {{-- Menghitung jumlah pendaftaran UMKM berstatus menunggu di database --}}
+                    @php($pendingUmkmCount = \App\Models\Umkm::where('status', 'menunggu')->count())
+                    {{-- Penanda kotak jumlah UMKM menunggu persetujuan --}}
+                    <span data-sidebar-badge class="shrink-0 border border-slate-700 bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-200">{{ $pendingUmkmCount }}</span>
                 </a>
             </nav>
             {{-- Bagian bawah sidebar untuk kembali ke web publik atau halaman login --}}

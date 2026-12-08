@@ -289,30 +289,44 @@
                         Produk UMKM Wanita Desa Mekarjaya
                     </h2>
                 </div>
-                {{-- Keterangan cara pemesanan langsung lewat WhatsApp sesuai PRD --}}
-                <p class="max-w-md text-sm text-slate-600">
-                    Produk unggulan warga yang siap dipesan langsung melalui WhatsApp penjual tanpa perantara keranjang belanja.
-                </p>
+                {{-- Kelompok tombol lihat semua katalog dan daftar UMKM --}}
+                <div class="flex flex-wrap items-center gap-3">
+                    {{-- Tautan ke halaman katalog lengkap UMKM --}}
+                    <a href="{{ route('umkm.index') }}" class="inline-flex items-center gap-2 border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:border-slate-900">
+                        <span>Lihat Semua Produk</span>
+                        <x-icon name="arrow-right" class="h-4 w-4" />
+                    </a>
+                    {{-- Tautan ke formulir pendaftaran UMKM tanpa login --}}
+                    <a href="{{ route('umkm.create') }}" class="inline-flex items-center gap-2 bg-desa-crimson px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-desa-crimson-dark">
+                        <span>Daftar UMKM</span>
+                    </a>
+                </div>
             </div>
-            {{-- Grid tiga kolom responsif untuk kartu produk UMKM dummy tanpa border-radius --}}
+            {{-- Grid tiga kolom responsif untuk kartu produk UMKM nyata atau pesan kosong --}}
             <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-                {{-- Melakukan perulangan untuk setiap produk UMKM dummy --}}
-                @foreach ($products as $product)
+                {{-- Melakukan perulangan untuk setiap produk UMKM dari database --}}
+                @forelse ($products as $product)
                     {{-- Kartu produk UMKM kotak tajam dengan tombol pesan WhatsApp --}}
                     <article class="flex flex-col justify-between border border-slate-200 bg-white p-6 transition hover:border-slate-400">
-                        {{-- Bagian atas kartu berisi gambar placeholder siku dan detail produk --}}
+                        {{-- Bagian atas kartu berisi gambar produk dan detail --}}
                         <div>
                             {{-- Wadah thumbnail produk kotak tanpa sudut membulat --}}
-                            <div class="flex h-44 items-center justify-center border border-slate-200 bg-desa-sand">
-                                {{-- Ikon tas belanja Feather sebagai ilustrasi produk lokal --}}
-                                <div class="px-4 text-center">
-                                    {{-- Memanggil komponen Feather icon tas belanja --}}
-                                    <x-icon name="shopping-bag" class="mx-auto h-10 w-10 text-desa-crimson/80" />
-                                    {{-- Nama usaha pemilik produk di dalam area thumbnail --}}
-                                    <p class="mt-2 text-xs font-medium text-slate-500">{{ $product['umkm'] }}</p>
-                                </div>
+                            <div class="flex h-44 items-center justify-center overflow-hidden border border-slate-200 bg-desa-sand">
+                                {{-- Menampilkan foto produk jika tersedia --}}
+                                @if (!empty($product['image']))
+                                    {{-- Gambar foto produk --}}
+                                    <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" class="h-full w-full object-cover">
+                                @else
+                                    {{-- Ikon tas belanja Feather jika foto belum tersedia --}}
+                                    <div class="px-4 text-center">
+                                        {{-- Memanggil komponen Feather icon tas belanja --}}
+                                        <x-icon name="shopping-bag" class="mx-auto h-10 w-10 text-desa-crimson/80" />
+                                        {{-- Nama usaha pemilik produk di dalam area thumbnail --}}
+                                        <p class="mt-2 text-xs font-medium text-slate-500">{{ $product['umkm'] }}</p>
+                                    </div>
+                                @endif
                             </div>
-                            {{-- Baris nama usaha dan rating bintang Feather dummy --}}
+                            {{-- Baris nama usaha dan rating bintang Feather --}}
                             <div class="mt-4 flex items-center justify-between text-xs">
                                 {{-- Nama usaha UMKM --}}
                                 <span class="font-medium text-slate-500">{{ $product['umkm'] }}</span>
@@ -331,10 +345,8 @@
                         </div>
                         {{-- Tombol pesan langsung ke WhatsApp penjual tanpa border-radius --}}
                         <div class="mt-6">
-                            {{-- Menyiapkan pesan WhatsApp otomatis yang memuat nama produk sesuai aturan PRD --}}
-                            @php($waMessage = urlencode('Halo ' . $product['umkm'] . ', saya ingin memesan produk: ' . $product['name']))
                             {{-- Tautan wa.me dengan ikon pesan Feather yang membuka tab baru WhatsApp --}}
-                            <a href="https://wa.me/{{ $product['wa'] }}?text={{ $waMessage }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">
+                            <a href="{{ $product['wa_url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">
                                 {{-- Ikon Feather pesan WhatsApp --}}
                                 <x-icon name="message-square" class="h-4 w-4" />
                                 {{-- Teks tombol pesan WhatsApp --}}
@@ -342,7 +354,12 @@
                             </a>
                         </div>
                     </article>
-                @endforeach
+                @empty
+                    {{-- Pesan jika belum ada produk UMKM yang disetujui --}}
+                    <div class="col-span-full border border-slate-200 bg-desa-sand p-8 text-center text-sm text-slate-600">
+                        Belum ada produk UMKM yang tayang. Pelaku usaha dapat mendaftar melalui halaman <a href="{{ route('umkm.create') }}" class="font-semibold text-desa-crimson underline">Daftar UMKM</a>.
+                    </div>
+                @endforelse
             </div>
         </div>
     </section>

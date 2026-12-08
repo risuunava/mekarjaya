@@ -26,8 +26,8 @@
             <a href="{{ route('complaints.create') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('complaints.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">Pengaduan</a>
             {{-- Tautan menuju halaman formulir booking tempat dan fasilitas desa --}}
             <a href="{{ route('bookings.create') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('bookings.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">Booking</a>
-            {{-- Tautan menuju etalase produk UMKM Wanita Desa Mekarjaya --}}
-            <a href="{{ route('home') }}#umkm" class="px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-desa-crimson">UMKM</a>
+            {{-- Tautan menuju etalase katalog produk UMKM Wanita Desa Mekarjaya --}}
+            <a href="{{ route('umkm.index') }}" class="px-3 py-1.5 text-sm font-medium transition {{ request()->routeIs('umkm.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-desa-crimson' }}">UMKM</a>
         </nav>
         {{-- Kelompok tombol aksi cepat bersudut siku di sisi kanan navbar untuk layar desktop --}}
         <div class="hidden items-center gap-3 lg:flex">
@@ -88,7 +88,7 @@
             {{-- Tautan layanan warga tanpa login versi ponsel --}}
             <a href="{{ route('home') }}#layanan" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Layanan Warga</a>
             {{-- Tautan katalog produk UMKM versi ponsel --}}
-            <a href="{{ route('home') }}#umkm" class="px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100">Katalog UMKM</a>
+            <a href="{{ route('umkm.index') }}" class="px-3 py-2.5 text-sm font-medium {{ request()->routeIs('umkm.*') ? 'bg-desa-crimson text-white font-semibold' : 'text-slate-800 hover:bg-slate-100' }}">Katalog UMKM</a>
             {{-- Garis pemisah antara menu warga dan akses admin desa --}}
             <div class="my-2 flex flex-col gap-2 border-t border-slate-200 pt-3">
                 {{-- Tombol akses cepat layanan warga di menu ponsel --}}

@@ -15,6 +15,8 @@ class Umkm extends Model
     protected $fillable = [
         // Nama pemilik usaha perempuan warga desa
         'pemilik',
+        // Nomor Induk Kependudukan 16 digit sebagai kode akses edit UMKM
+        'nik',
         // Alamat tempat usaha
         'alamat',
         // Nomor WhatsApp penjual untuk tombol pemesanan wa.me
@@ -44,5 +46,23 @@ class Umkm extends Model
     {
         // Mengembalikan relasi hasMany menuju model Product berdasarkan umkm_id
         return $this->hasMany(Product::class);
+    }
+
+    // Membentuk tautan WhatsApp siap klik dengan pesan otomatis nama produk dan usaha
+    public function whatsappOrderUrl(string $productName): string
+    {
+        // Membersihkan karakter non-angka dari nomor WhatsApp
+        $digits = preg_replace('/\D+/', '', (string) $this->wa) ?? '';
+        // Mengubah awalan 0 lokal Indonesia menjadi kode negara 62
+        if (str_starts_with($digits, '0')) {
+            // Mengganti angka 0 terdepan dengan 62
+            $digits = '62' . substr($digits, 1);
+        }
+
+        // Menyusun teks pesan pemesanan otomatis untuk penjual
+        $message = "Halo {$this->nama_usaha}, saya tertarik memesan produk \"{$productName}\" dari Portal Desa Mekarjaya.";
+
+        // Mengembalikan URL wa.me lengkap dengan parameter teks terenkode
+        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($message);
     }
 }
